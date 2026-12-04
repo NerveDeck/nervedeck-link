@@ -1,0 +1,35 @@
+{
+  "name": "@nervedeck/link-client",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The phone's side of the NerveDeck device link (private)",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "gen": "node typescript/scripts/gen.mjs",
+    "gen:check": "node typescript/scripts/gen.mjs --check",
+    "typecheck": "tsc -p typescript/client",
+    "test": "node --test typescript/client/test/",
+    "build": "rm -rf dist && tsc -p typescript/client/tsconfig.build.json",
+    "build:check": "npm run --silent build && git diff --exit-code --quiet -- dist || (echo \"dist is out of date: npm run build\" && exit 1)"
+  },
+  "dependencies": {
+    "@noble/ciphers": "2.0.1",
+    "@noble/curves": "2.0.1",
+    "@noble/hashes": "2.0.1"
+  },
+  "devDependencies": {
+    "json-schema-to-typescript": "^15.0.4",
+    "typescript": "^5.9.0"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  }
+}

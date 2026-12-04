@@ -1,0 +1,3 @@
+{"dir":"phone->pc","kind":"plain","text":"{\"type\":\"noise\",\"v\":1,\"pattern\":\"IK\",\"pc_id\":\"pc-test-0001\",\"msg\":\"zo060cy2M+x7cMF4FKXHbs0CloUFDTRHRboFhw5YfVkdNkvMIoOg0Kqqnxv1SRjuV4PAr2ZYKXFC+8b/yXLKL9VAaJYXYS85V4ktb0U2XKFvs5PDhEI+UEmCUHguvBlE\"}","wire":"{\"type\":\"noise\",\"v\":1,\"pattern\":\"IK\",\"pc_id\":\"pc-test-0001\",\"msg\":\"zo060cy2M+x7cMF4FKXHbs0CloUFDTRHRboFhw5YfVkdNkvMIoOg0Kqqnxv1SRjuV4PAr2ZYKXFC+8b/yXLKL9VAaJYXYS85V4ktb0U2XKFvs5PDhEI+UEmCUHguvBlE\"}"}
+{"dir":"pc->phone","kind":"plain","text":"{\"type\":\"denied\",\"reason\":\"pc-key-changed\"}","wire":"{\"type\":\"denied\",\"reason\":\"pc-key-changed\"}"}
+{"dir":"pc->phone","kind":"closed","text":"","wire":""}

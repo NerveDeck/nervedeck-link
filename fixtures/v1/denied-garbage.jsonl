@@ -1,0 +1,3 @@
+{"dir":"phone->pc","kind":"plain","text":"not json","wire":"not json"}
+{"dir":"pc->phone","kind":"plain","text":"{\"type\":\"denied\",\"reason\":\"Update the NerveDeck phone app to connect to this PC.\"}","wire":"{\"type\":\"denied\",\"reason\":\"Update the NerveDeck phone app to connect to this PC.\"}"}
+{"dir":"pc->phone","kind":"closed","text":"","wire":""}

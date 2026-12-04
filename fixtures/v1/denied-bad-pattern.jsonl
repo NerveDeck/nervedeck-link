@@ -1,0 +1,3 @@
+{"dir":"phone->pc","kind":"plain","text":"{\"type\":\"noise\",\"v\":1,\"pattern\":\"NN\",\"pc_id\":null,\"msg\":\"AAAA\"}","wire":"{\"type\":\"noise\",\"v\":1,\"pattern\":\"NN\",\"pc_id\":null,\"msg\":\"AAAA\"}"}
+{"dir":"pc->phone","kind":"plain","text":"{\"type\":\"denied\",\"reason\":\"handshake-failed\"}","wire":"{\"type\":\"denied\",\"reason\":\"handshake-failed\"}"}
+{"dir":"pc->phone","kind":"closed","text":"","wire":""}

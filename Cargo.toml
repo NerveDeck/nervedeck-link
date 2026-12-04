@@ -1,0 +1,27 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/nervedeck-link-protocol",
+    "crates/nervedeck-link-noise",
+    "crates/nervedeck-link-host",
+    "crates/nervedeck-link-ws",
+    "crates/nervedeck-link-client",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "UNLICENSED"
+publish = false
+repository = "https://github.com/NerveDeck/nervedeck-link"
+
+[workspace.dependencies]
+nervedeck-link-protocol = { path = "crates/nervedeck-link-protocol" }
+nervedeck-link-noise = { path = "crates/nervedeck-link-noise" }
+nervedeck-link-host = { path = "crates/nervedeck-link-host" }
+nervedeck-link-client = { path = "crates/nervedeck-link-client" }
+nervedeck-link-ws = { path = "crates/nervedeck-link-ws" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["sync", "time", "rt", "macros"] }
+log = "0.4"

@@ -1,0 +1,20 @@
+[package]
+name = "nervedeck-link-host"
+description = "Transport-neutral session engine of the device link: handshake, pairing, permissions, routing"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+nervedeck-link-protocol.workspace = true
+nervedeck-link-noise.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+log.workspace = true
+async-trait = "0.1"
+getrandom = "0.2"
+
+[dev-dependencies]
+tokio = { version = "1", features = ["sync", "time", "rt", "macros", "test-util"] }

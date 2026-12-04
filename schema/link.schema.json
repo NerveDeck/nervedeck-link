@@ -1,0 +1,683 @@
+{
+  "$defs": {
+    "Caps": {
+      "description": "What a client says about itself in `hello`. Additive and optional: an old phone sends none.",
+      "properties": {
+        "binary": {
+          "description": "The client can run the link in binary mode: after `approved` carries `binary: true`, every\nNoise message travels as one WebSocket binary frame (no base64), and the host may send\nraw-bytes frames ([`crate::binary`]). Without it the link stays text, as before.",
+          "type": "boolean"
+        },
+        "deck_view": {
+          "description": "The client renders the host's deck view (`deck_view_open`) instead of resolving the deck\nitself: the host leaves out the raw deck events (`slice-state`, `profiles-changed`,\n`deck-auto-profile`).",
+          "type": "boolean"
+        },
+        "have": {
+          "description": "What the client already keeps (ids of images on its disk: icon ids, theme image hashes); the\nhost sends only what is not listed. Only read with `push`.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "icon_atlas": {
+          "description": "The client draws icons from the host's processed images: the deck view's tiles carry an icon\ndescriptor `{ id, w, h, frames, delays_ms?, mode?, fill?, live?, image? }` instead of an icon\nref, and the host sends the image with the event that names it. Needs `binary`.",
+          "type": "boolean"
+        },
+        "layers": {
+          "description": "The layers the client speaks. Missing = all (what phones do today). The host never gives\na client more than it asked for.",
+          "items": {
+            "$ref": "#/$defs/Layer"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "push": {
+          "description": "**A client that only shows what the host sends:** it asks for nothing. After `approved` the\nhost pushes the session's state as events (`theme` with its spec and images,\n`control-status`, `power-info`) and again when it changes, and a `heartbeat` event every few\nseconds in place of the client's `ping`. Needs `binary`.",
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "CommandFrame": {
+      "description": "A command from the device. Handlers run concurrently: replies come back in any order.",
+      "properties": {
+        "cmd": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "params": {
+          "default": null
+        }
+      },
+      "required": [
+        "id",
+        "cmd"
+      ],
+      "type": "object"
+    },
+    "Discover": {
+      "description": "`GET /discover`.",
+      "properties": {
+        "id": {
+          "description": "Lets a phone find this PC again after its LAN address changes.",
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "nervedeck": {
+          "type": "boolean"
+        },
+        "port": {
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "secure": {
+          "description": "The encrypted link (phones refuse PCs without it).",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "ws_path": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "nervedeck",
+        "port",
+        "ws_path",
+        "name",
+        "id",
+        "secure"
+      ],
+      "type": "object"
+    },
+    "EventFrame": {
+      "description": "A pushed event.",
+      "properties": {
+        "event": {
+          "type": "string"
+        },
+        "payload": {
+          "default": null
+        }
+      },
+      "required": [
+        "event"
+      ],
+      "type": "object"
+    },
+    "Features": {
+      "description": "The phone modes one paired phone may use (Devices → the phone). A new phone gets Deck only.\nThe host refuses the commands, input frames and events of a mode that is off. A field missing\nin a stored file reads as a new phone's value; unknown keys of removed features are ignored.\nThis is the *user's* switch per device, not a capability of the device (see `caps`).",
+      "properties": {
+        "deck": {
+          "default": true,
+          "description": "Deck mode: the deck profiles and their actions.",
+          "type": "boolean"
+        },
+        "gamepad": {
+          "default": false,
+          "description": "Gamepad mode: a virtual controller.",
+          "type": "boolean"
+        },
+        "keyboard": {
+          "default": false,
+          "description": "Keyboard mode: keys and typed text.",
+          "type": "boolean"
+        },
+        "mouse": {
+          "default": false,
+          "description": "Mouse mode: pointer, clicks, scroll, and its overlay button.",
+          "type": "boolean"
+        },
+        "presenter": {
+          "default": false,
+          "description": "Presenter mode: slide keys and the laser dot.",
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "HandshakeOut": {
+      "description": "The host's sealed answers to `hello`.",
+      "oneOf": [
+        {
+          "properties": {
+            "code": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "type": {
+              "const": "approval_pending",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "`features`: the modes this phone may use. `protocol` and `layers` are only sent to a\nclient whose `hello` carried a `protocol` or `caps` (old phones get exactly the old frame).",
+          "properties": {
+            "binary": {
+              "description": "Binary mode is on: this frame is the last text one, everything after is binary.\nOnly sent to a client whose `hello.caps.binary` asked for it.",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "features": {
+              "$ref": "#/$defs/Features"
+            },
+            "layers": {
+              "items": {
+                "$ref": "#/$defs/Layer"
+              },
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "protocol": {
+              "format": "uint32",
+              "minimum": 0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "push": {
+              "description": "Push mode is on (`hello.caps.push` with binary mode): the host pushes, the client asks nothing.",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "type": {
+              "const": "approved",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "features"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "reason": {
+              "type": "string"
+            },
+            "type": {
+              "const": "denied",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "reason"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "Hello": {
+      "description": "The first sealed frame.",
+      "properties": {
+        "caps": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Caps"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "label": {
+          "default": null,
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "pair": {
+          "default": false,
+          "description": "May this connect ask the user to approve the phone? False for background reconnects.",
+          "type": "boolean"
+        },
+        "phone_id": {
+          "default": null,
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "protocol": {
+          "description": "The protocol the client speaks. Missing = 1.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "type": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "type": "object"
+    },
+    "InputFrame": {
+      "description": "A Control-mode frame. Moves are px, scroll is notches (+dy = down).",
+      "oneOf": [
+        {
+          "properties": {
+            "dx": {
+              "format": "double",
+              "type": "number"
+            },
+            "dy": {
+              "format": "double",
+              "type": "number"
+            },
+            "input": {
+              "const": "move",
+              "type": "string"
+            }
+          },
+          "required": [
+            "input",
+            "dx",
+            "dy"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "button": {
+              "type": "string"
+            },
+            "down": {
+              "type": "boolean"
+            },
+            "input": {
+              "const": "button",
+              "type": "string"
+            }
+          },
+          "required": [
+            "input",
+            "button",
+            "down"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "dx": {
+              "default": 0.0,
+              "format": "double",
+              "type": "number"
+            },
+            "dy": {
+              "default": 0.0,
+              "format": "double",
+              "type": "number"
+            },
+            "input": {
+              "const": "scroll",
+              "type": "string"
+            }
+          },
+          "required": [
+            "input"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "input": {
+              "const": "text",
+              "type": "string"
+            },
+            "text": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "input",
+            "text"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "input": {
+              "const": "keys",
+              "type": "string"
+            },
+            "vks": {
+              "items": {
+                "format": "uint32",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "input",
+            "vks"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "One key down or up (Keyboard mode); `repeat` = the phone's auto-repeat of a held key.",
+          "properties": {
+            "down": {
+              "type": "boolean"
+            },
+            "input": {
+              "const": "key",
+              "type": "string"
+            },
+            "repeat": {
+              "default": false,
+              "type": "boolean"
+            },
+            "vk": {
+              "format": "uint32",
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "input",
+            "vk",
+            "down"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "The whole gamepad state (Gamepad mode). Sticks -1..1 (+y up), triggers 0..1.",
+          "properties": {
+            "buttons": {
+              "default": 0,
+              "format": "uint32",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "input": {
+              "const": "pad",
+              "type": "string"
+            },
+            "lt": {
+              "default": 0.0,
+              "format": "float",
+              "type": "number"
+            },
+            "lx": {
+              "default": 0.0,
+              "format": "float",
+              "type": "number"
+            },
+            "ly": {
+              "default": 0.0,
+              "format": "float",
+              "type": "number"
+            },
+            "rt": {
+              "default": 0.0,
+              "format": "float",
+              "type": "number"
+            },
+            "rx": {
+              "default": 0.0,
+              "format": "float",
+              "type": "number"
+            },
+            "ry": {
+              "default": 0.0,
+              "format": "float",
+              "type": "number"
+            },
+            "type": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "input",
+            "type"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Unplug this phone's gamepad (it left Gamepad mode).",
+          "properties": {
+            "input": {
+              "const": "padoff",
+              "type": "string"
+            }
+          },
+          "required": [
+            "input"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Presenter laser: move the dot by dx, dy (widths of the monitor it is on), or take it away.",
+          "properties": {
+            "dx": {
+              "default": 0.0,
+              "format": "double",
+              "type": "number"
+            },
+            "dy": {
+              "default": 0.0,
+              "format": "double",
+              "type": "number"
+            },
+            "input": {
+              "const": "pointer",
+              "type": "string"
+            },
+            "on": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "input",
+            "on"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "Layer": {
+      "description": "What part of the protocol a message belongs to. A client lists the layers it speaks in\n`hello.caps.layers`; the host answers with what it allows in `approved.layers`. Missing =\neverything (what phones do today), then narrowed by the user's feature switches.\n\nL0 (the Noise link and `/discover`) belongs to the transport and is not a layer here.",
+      "oneOf": [
+        {
+          "const": "session",
+          "description": "L1: hello, approval, ping, permissions. Always on.",
+          "type": "string"
+        },
+        {
+          "const": "deck",
+          "description": "L2: the deck (states, overlays, icons, slices).",
+          "type": "string"
+        },
+        {
+          "const": "theme",
+          "description": "L3: theme, background, power info.",
+          "type": "string"
+        },
+        {
+          "const": "control",
+          "description": "L4: control (input frames, overlay button, control status).",
+          "type": "string"
+        }
+      ]
+    },
+    "NoiseInit": {
+      "description": "The first (plain) frame: the start of the Noise handshake. `msg` = base64 Noise message.\n`pc_id` = the PC the phone means to reach (another PC refuses with `other-pc`).",
+      "properties": {
+        "msg": {
+          "default": "",
+          "type": "string"
+        },
+        "pattern": {
+          "default": "",
+          "type": "string"
+        },
+        "pc_id": {
+          "default": null,
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "type": {
+          "type": "string"
+        },
+        "v": {
+          "default": 0,
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "type": "object"
+    },
+    "NoiseNext": {
+      "description": "XX only: the phone's last handshake message (plain).",
+      "properties": {
+        "msg": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "msg"
+      ],
+      "type": "object"
+    },
+    "NoiseOut": {
+      "description": "The host's handshake reply (plain).",
+      "properties": {
+        "msg": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "msg"
+      ],
+      "type": "object"
+    },
+    "ResponseFrame": {
+      "description": "The reply to a [`CommandFrame`].",
+      "properties": {
+        "error": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "id": {
+          "type": "string"
+        },
+        "ok": {
+          "type": "boolean"
+        },
+        "result": true
+      },
+      "required": [
+        "id",
+        "ok"
+      ],
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Root of the schema: every frame of the link by name.",
+  "properties": {
+    "caps": {
+      "$ref": "#/$defs/Caps"
+    },
+    "command": {
+      "$ref": "#/$defs/CommandFrame"
+    },
+    "discover": {
+      "$ref": "#/$defs/Discover"
+    },
+    "event": {
+      "$ref": "#/$defs/EventFrame"
+    },
+    "features": {
+      "$ref": "#/$defs/Features"
+    },
+    "handshake_out": {
+      "$ref": "#/$defs/HandshakeOut"
+    },
+    "hello": {
+      "$ref": "#/$defs/Hello"
+    },
+    "input": {
+      "$ref": "#/$defs/InputFrame"
+    },
+    "layer": {
+      "$ref": "#/$defs/Layer"
+    },
+    "noise_init": {
+      "$ref": "#/$defs/NoiseInit"
+    },
+    "noise_next": {
+      "$ref": "#/$defs/NoiseNext"
+    },
+    "noise_out": {
+      "$ref": "#/$defs/NoiseOut"
+    },
+    "response": {
+      "$ref": "#/$defs/ResponseFrame"
+    }
+  },
+  "required": [
+    "noise_init",
+    "noise_next",
+    "noise_out",
+    "hello",
+    "caps",
+    "handshake_out",
+    "command",
+    "response",
+    "event",
+    "input",
+    "features",
+    "layer",
+    "discover"
+  ],
+  "title": "Link",
+  "type": "object"
+}

@@ -1,0 +1,12 @@
+[package]
+name = "nervedeck-link-protocol"
+description = "Typed frames, commands, events and feature gates of the NerveDeck device link (no I/O)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+schemars = "1"

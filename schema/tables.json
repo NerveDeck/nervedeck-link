@@ -1,0 +1,108 @@
+{
+  "commands": [
+    {
+      "feature": null,
+      "layer": "session",
+      "name": "ping"
+    },
+    {
+      "feature": null,
+      "layer": "session",
+      "name": "set_device_info"
+    },
+    {
+      "feature": "deck",
+      "layer": "deck",
+      "name": "clear_error"
+    },
+    {
+      "feature": "deck",
+      "layer": "deck",
+      "name": "report_instance_error"
+    },
+    {
+      "feature": "deck",
+      "layer": "deck",
+      "name": "deck_view_open"
+    },
+    {
+      "feature": "deck",
+      "layer": "deck",
+      "name": "deck_view_intent"
+    },
+    {
+      "feature": null,
+      "layer": "control",
+      "name": "control_recheck"
+    },
+    {
+      "feature": "mouse",
+      "layer": "control",
+      "name": "remote_overlay"
+    }
+  ],
+  "events": [
+    {
+      "bus": false,
+      "feature": "deck",
+      "layer": "deck",
+      "name": "deck-view"
+    },
+    {
+      "bus": false,
+      "feature": "deck",
+      "layer": "deck",
+      "name": "deck-tiles"
+    },
+    {
+      "bus": false,
+      "feature": null,
+      "layer": "session",
+      "name": "permissions"
+    },
+    {
+      "bus": false,
+      "feature": null,
+      "layer": "theme",
+      "name": "theme"
+    },
+    {
+      "bus": false,
+      "feature": null,
+      "layer": "control",
+      "name": "control-status"
+    },
+    {
+      "bus": false,
+      "feature": null,
+      "layer": "theme",
+      "name": "power-info"
+    },
+    {
+      "bus": false,
+      "feature": null,
+      "layer": "session",
+      "name": "host-info"
+    },
+    {
+      "bus": false,
+      "feature": null,
+      "layer": "session",
+      "name": "heartbeat"
+    },
+    {
+      "bus": false,
+      "feature": null,
+      "layer": "control",
+      "name": "control-error"
+    },
+    {
+      "bus": false,
+      "feature": null,
+      "layer": "control",
+      "name": "pad-rumble"
+    }
+  ],
+  "protocol": 1,
+  "protocol_min": 1
+}

@@ -1,0 +1,2 @@
+{"dir":"phone->pc","kind":"plain","text":"{\"type\":\"hello\",\"label\":\"NerveDeck\",\"token\":\"abc\"}","wire":"{\"type\":\"hello\",\"label\":\"NerveDeck\",\"token\":\"abc\"}"}
+{"dir":"pc->phone","kind":"closed","text":"","wire":""}

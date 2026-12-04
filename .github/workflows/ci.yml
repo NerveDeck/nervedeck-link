@@ -1,0 +1,25 @@
+# Private repository: run by hand (Actions > CI > Run workflow).
+name: CI
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: cargo test --workspace
+      - run: npm ci
+      - run: npm run gen:check
+      - run: npm run typecheck
+      - run: npm run build:check
+      - run: npm test
