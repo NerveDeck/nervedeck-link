@@ -39,7 +39,7 @@ hello, and the host then leaves out the raw deck events.
 - **Nothing is read from the host with a command.** Icons arrive as descriptors whose images come in the frame
   of the event that names them (binary kind 2); the theme (phone spec and images), `control-status`,
   `power-info`, `host-info` (`{name, id, urls?}`; `urls` = every `ws://` address the host can be reached
-  at, such as a Tailscale one, sent only to approved devices) and a `heartbeat` are pushed (`caps.push`, see COMPAT.md). What a client sends is
+  at, such as a VPN one, sent only to approved devices) and a `heartbeat` are pushed (`caps.push`, see COMPAT.md). What a client sends is
   what the user did (`deck_view_intent`, `remote_overlay`, input frames) and what the client is (`deck_view_open`:
   the grid and the ink it shows; `set_device_info`; `control_recheck` = the user tapped Retry).
 

@@ -306,7 +306,7 @@ struct EventOut<T: Serialize> {
 
 /// `{"event":"…` frames only: the cheap check used on frames bound for a device that declared layers.
 /// Who this host is, pushed on connect so the client need not ask (`/discover`). `urls` (only
-/// when the app has any) are the addresses a paired phone may also try, such as a Tailscale one.
+/// when the app has any) are the addresses a paired phone may also try, such as a VPN one.
 fn host_info(backend: &dyn LinkBackend) -> String {
     let mut payload = serde_json::json!({ "name": backend.host_name(), "id": backend.pc_id() });
     let urls = backend.reach_urls();

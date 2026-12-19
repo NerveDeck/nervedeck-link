@@ -22,7 +22,7 @@ change and needs a line here.
 ## Changes
 
 - 2026-12-19, additive (protocol stays 1, no recording changes): `host-info` may carry `urls`, every
-  WebSocket address the host can be reached at (LAN first, then e.g. its Tailscale address), from the
+  WebSocket address the host can be reached at (LAN first, then any VPN or overlay one: Tailscale, ZeroTier, Hamachi, …), from the
   app's `LinkBackend::reach_urls`. Only approved devices get it; `/discover` is unchanged. Clients that
   don't know the field ignore it. Lets a phone paired on the LAN connect later over a VPN.
 
