@@ -1,6 +1,7 @@
 {
   "name": "@nervedeck/link-client",
   "version": "0.1.0",
+  "license": "AGPL-3.0-or-later",
   "private": true,
   "description": "The phone's side of the NerveDeck device link (private)",
   "type": "module",
@@ -13,7 +14,7 @@
     "gen": "node typescript/scripts/gen.mjs",
     "gen:check": "node typescript/scripts/gen.mjs --check",
     "typecheck": "tsc -p typescript/client",
-    "test": "node --test typescript/client/test/",
+    "test": "node --test \"typescript/client/test/*.test.mjs\"",
     "build": "rm -rf dist && tsc -p typescript/client/tsconfig.build.json",
     "build:check": "npm run --silent build && git diff --exit-code --quiet -- dist || (echo \"dist is out of date: npm run build\" && exit 1)"
   },

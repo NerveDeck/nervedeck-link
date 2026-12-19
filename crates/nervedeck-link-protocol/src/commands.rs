@@ -46,7 +46,7 @@ commands! {
     Ping => "ping", Session, Gate::Open;
     // What the device is: its screen size, so the host can draw it true to shape. Informational only.
     SetDeviceInfo => "set_device_info", Session, Gate::Open;
-    // L2 deck: the deck is the host's (plans/DUMB_TERMINAL_PLAN.md). A client attaches with
+    // L2 deck: the deck is the host's. A client attaches with
     // the grid it shows, then sends what the user did; the host pushes `deck-view` / `deck-tiles`
     // (with the images they name). Nothing is read from the host with a command.
     ClearError => "clear_error", Deck, Gate::Feature(Feature::Deck);
