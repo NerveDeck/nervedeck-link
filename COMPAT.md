@@ -21,6 +21,11 @@ change and needs a line here.
 
 ## Changes
 
+- 2026-12-19, additive (protocol stays 1, no recording changes): `host-info` may carry `urls`, every
+  WebSocket address the host can be reached at (LAN first, then e.g. its Tailscale address), from the
+  app's `LinkBackend::reach_urls`. Only approved devices get it; `/discover` is unchanged. Clients that
+  don't know the field ignore it. Lets a phone paired on the LAN connect later over a VPN.
+
 - 2026-12-04, **breaking**: the rename to NerveDeck. The names are part of the handshake, so every
   recording and the Noise vectors were re-recorded. No earlier client connects.
 

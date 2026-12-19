@@ -93,6 +93,13 @@ pub trait LinkBackend: Send + Sync + 'static {
     fn pc_id(&self) -> String;
     /// This host's Noise static key.
     fn static_key(&self) -> &StaticKey;
+    /// Every WebSocket address a device can reach this host at (`ws://host:port/ws`), the LAN one
+    /// first, then others such as a Tailscale address. Sent only to an approved device, in
+    /// `host-info` (`urls`), so a phone paired at home can still connect over the VPN; never in
+    /// the unauthenticated `/discover`. The default sends none (the payload is then unchanged).
+    fn reach_urls(&self) -> Vec<String> {
+        Vec::new()
+    }
 
     /// The paired device with this Noise static key (base64).
     fn device_by_key(&self, key_b64: &str) -> Option<Device>;
