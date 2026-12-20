@@ -1,7 +1,7 @@
 //! The typed device link protocol (protocol 1 = the behaviour the phone app ships today).
 //!
 //! No I/O lives here: frames, versions, layers, the command and event tables with their feature
-//! gates, input frames, and the JSON Schema generated from these types (`schema::json`).
+//! gates, and the JSON Schema generated from these types (`schema::json`).
 //! `nervedeck-link-host` routes with it, the TypeScript client is generated from it, and the
 //! fixtures in `fixtures/` pin the exact bytes.
 
@@ -10,14 +10,12 @@ pub mod commands;
 pub mod events;
 pub mod features;
 pub mod frames;
-pub mod input;
 pub mod layers;
 pub mod schema;
 
 pub use commands::Command;
 pub use features::{Feature, Features};
 pub use frames::*;
-pub use input::InputFrame;
 pub use layers::Layer;
 
 /// The newest link protocol this crate speaks. Protocol 1 is the wire behaviour of the phone app
@@ -43,6 +41,6 @@ pub mod reason {
     pub const UPDATE_PHONE_APP: &str = "Update the NerveDeck phone app to connect to this PC.";
     /// The client's `hello` asked for a protocol this host does not accept.
     pub const PROTOCOL_UNSUPPORTED: &str = "protocol-unsupported";
-    /// A command or input the host does not offer this device.
+    /// A command the host does not offer this device.
     pub const FORBIDDEN: &str = "forbidden";
 }

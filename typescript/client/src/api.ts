@@ -26,11 +26,6 @@ export function createApi(cmd: Call) {
     // `select_profile` (`profile`), `lock`, `unlock`, `set_size` (`cols`, `rows`), `set_tint`.
     // Answers `{ view, refused? }`; `refused` = `{ reason: 'locked', tile? }` when not allowed now.
     deckViewIntent: (intent: string, params: Record<string, unknown> = {}) => cmd('deck_view_intent', { ...params, intent }),
-    // The overlay button of Mouse mode: 'toggle' | 'down' | 'up' | 'close' (global overlay).
-    remoteOverlay: (verb: string) => cmd('remote_overlay', { verb }),
-    // The user tapped Retry in a control mode: the host looks again and pushes `control-status`
-    // (nothing comes back here).
-    controlRecheck: () => cmd('control_recheck'),
     // What this device is, for the PC's Devices screen: its screen in dp (`width` x `height`, portrait
     // or landscape as held now) and its pixel density. Told to the host, nothing comes back.
     setDeviceInfo: (info: { width: number; height: number; density?: number }) => cmd('set_device_info', info),

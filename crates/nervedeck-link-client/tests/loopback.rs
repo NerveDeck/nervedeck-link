@@ -8,7 +8,7 @@ use std::time::Duration;
 
 use common::{attach, attach_muteable, Mock};
 use nervedeck_link_client::noise::StaticKey;
-use nervedeck_link_client::protocol::{Command, Features, InputFrame, Layer};
+use nervedeck_link_client::protocol::{Command, Features, Layer};
 use nervedeck_link_client::{Announce, CallError, ConnectError, ConnectOptions, Link};
 use serde_json::json;
 
@@ -43,7 +43,7 @@ async fn pair_with_xx_then_reconnect_with_ik_using_the_pinned_key() {
     let first = Link::connect(attach(mock.clone()), o).await.expect("paired");
     assert_eq!(code.lock().unwrap().as_ref().map(String::len), Some(6), "both screens show a 6-digit code");
     assert_eq!(first.pc_key(), mock.pc_public_b64(), "XX teaches the host's key");
-    assert!(first.features().borrow().mouse);
+    assert!(first.features().borrow().deck);
     assert!(first.granted().is_none());
     first.close();
     first.closed().await;
@@ -58,7 +58,7 @@ async fn pair_with_xx_then_reconnect_with_ik_using_the_pinned_key() {
 }
 
 #[tokio::test(start_paused = true)]
-async fn calls_events_input_and_errors() {
+async fn calls_events_and_errors() {
     let mock = Mock::new();
     let link = Link::connect(attach(mock.clone()), opts(&mock)).await.unwrap();
 
@@ -74,38 +74,29 @@ async fn calls_events_input_and_errors() {
     let ev = events.recv().await.unwrap();
     assert_eq!((ev.event.as_str(), ev.payload["n"].as_i64()), ("deck-tiles", Some(1)));
 
-    // Input reaches the app while the mouse is on; turning it off releases it and tells the client.
-    link.input(InputFrame::Move { dx: 2.0, dy: 3.0 }).unwrap();
-    assert_eq!(link.call(Command::Ping, json!({})).await, Ok(serde_json::Value::Null));
-    assert_eq!(mock.input.lock().unwrap().len(), 1);
+    // The user turns the deck off: the client is told, and deck commands are refused.
     let mut features = link.features();
-    mock.perms.lock().unwrap()[0].send_replace(Features::default());
+    mock.perms.lock().unwrap()[0].send_replace(Features { deck: false });
     features.changed().await.unwrap();
-    assert!(!features.borrow().mouse);
+    assert!(!features.borrow().deck);
     assert_eq!(events.recv().await.unwrap().event, "permissions");
-    assert_eq!(mock.released.load(Ordering::SeqCst), 1);
-    link.input(InputFrame::Move { dx: 1.0, dy: 1.0 }).unwrap();
+    assert_eq!(link.call(Command::DeckViewOpen, json!({})).await, Err(CallError::Remote("forbidden".into())));
     assert_eq!(link.call(Command::Ping, json!({})).await, Ok(serde_json::Value::Null));
-    assert_eq!(mock.input.lock().unwrap().len(), 1, "the mouse is off now");
 }
 
 #[tokio::test(start_paused = true)]
-async fn a_deck_only_client_never_reaches_control() {
+async fn a_client_gets_only_the_layers_it_declares() {
     let mock = Mock::new();
     let mut o = opts(&mock);
-    o.announce = Some(Announce { layers: Some(vec![Layer::Deck, Layer::Theme]), ..Default::default() });
+    o.announce = Some(Announce { layers: Some(vec![Layer::Theme]), ..Default::default() });
     let link = Link::connect(attach(mock.clone()), o).await.unwrap();
     let g = link.granted().expect("announced: told what it got");
-    assert_eq!((g.protocol, g.layers.clone()), (1, vec![Layer::Session, Layer::Deck, Layer::Theme]));
-    assert!(link.features().borrow().mouse, "the user's mouse switch is on");
-    assert_eq!(link.call(Command::DeckViewOpen, json!({})).await, Ok(json!("[1,2]")));
-    assert_eq!(link.call(Command::ControlRecheck, json!({})).await, Err(CallError::Remote("forbidden".into())));
-    assert_eq!(link.call(Command::RemoteOverlay, json!({"verb": "toggle"})).await, Err(CallError::Remote("forbidden".into())));
-    link.input(InputFrame::Move { dx: 1.0, dy: 1.0 }).unwrap();
+    assert_eq!((g.protocol, g.layers.clone()), (1, vec![Layer::Session, Layer::Theme]));
+    assert!(link.features().borrow().deck, "the user's deck switch is on");
+    assert_eq!(link.call(Command::DeckViewOpen, json!({})).await, Err(CallError::Remote("forbidden".into())), "it did not declare the deck");
     assert_eq!(link.call(Command::Ping, json!({})).await, Ok(serde_json::Value::Null));
-    assert!(mock.input.lock().unwrap().is_empty());
     let names: Vec<_> = mock.commands.lock().unwrap().iter().map(|(n, _)| n.clone()).collect();
-    assert_eq!(names, ["deck_view_open", "ping"]);
+    assert_eq!(names, ["ping"]);
 }
 
 #[tokio::test(start_paused = true)]
@@ -137,7 +128,7 @@ async fn the_host_removing_the_device_ends_the_session_and_fails_pending_calls()
     mock.cancel.notify_one();
     tokio::time::timeout(Duration::from_secs(5), link.closed()).await.expect("closed");
     assert_eq!(link.call(Command::Ping, json!({})).await, Err(CallError::Closed));
-    assert!(link.input(InputFrame::Padoff).is_err() || link.is_closed());
+    assert!(link.is_closed());
 }
 
 #[tokio::test(start_paused = true)]

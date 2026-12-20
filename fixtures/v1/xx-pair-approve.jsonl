@@ -3,7 +3,7 @@
 {"dir":"phone->pc","kind":"plain","text":"{\"type\":\"noise\",\"msg\":\"lRQj2NpFA0MPGaoOyLUz/d+dBoi+h8NIblP9aRbrhif3f+9+iwLlndoYCjlTzjoW9F6bGS87pzrnMTtLcTejXQ==\"}","wire":"{\"type\":\"noise\",\"msg\":\"lRQj2NpFA0MPGaoOyLUz/d+dBoi+h8NIblP9aRbrhif3f+9+iwLlndoYCjlTzjoW9F6bGS87pzrnMTtLcTejXQ==\"}"}
 {"dir":"phone->pc","kind":"sealed","text":"{\"type\":\"hello\",\"label\":\"NerveDeck\",\"phone_id\":\"phone-0000-0001\",\"pair\":true}","wire":"i4fntptNAR5Oqe7RcgvtKUNbwGEfNoBJKMFbjboFZHK+3iVi7ms7S33w+rgsjkFwpDA3r2BzAr3TehpNGvBC1C5rfAE4ZAhmDOBwrmZDcGGNrscXIgeLorwao22wLg=="}
 {"dir":"pc->phone","kind":"sealed","text":"{\"type\":\"approval_pending\",\"code\":\"966606\"}","wire":"IjMecbZqjKBw/976dKxf/IY7DXOhNhZpIGRsd7E+Iw5WIx7qDGAd8IJMQ0Er+IxLYG4R7w1+Mfm6/FDz"}
-{"dir":"pc->phone","kind":"sealed","text":"{\"type\":\"approved\",\"features\":{\"deck\":true,\"mouse\":false,\"keyboard\":false,\"gamepad\":false,\"presenter\":false}}","wire":"+GcrBEWD33jwT1lfTe1N8XNwk7hhx+AEamxHfZVwSJWS0rPoBvS1YT9JmYw6LjInaDYVpecmLREQabf6Xi8PWe3NUhtyNF0Lmuc4Cd5jbndAzAwpKahkpC6ctuRELIRrz+QsWy8nN/2iNlj63K1rdwXPQXSirAxyaO43sJ6I"}
+{"dir":"pc->phone","kind":"sealed","text":"{\"type\":\"approved\",\"features\":{\"deck\":true}}","wire":"+GcrBEWD33jwT1lfTe1N8XNwk7hhx+AEamxHfZVwSJWS0rPoBvS1YT9Jmd1lC7B6i0zQe1olixGWVEkXCQ=="}
 {"dir":"phone->pc","kind":"sealed","text":"{\"id\":\"1\",\"cmd\":\"ping\",\"params\":{}}","wire":"kY9RM1mka+AJ/xUuv1CdDKDX0bWClKH/YrZKoSuMMJ4hcBDjY8MNblmCiBDpHuKsuE9QGQ=="}
 {"dir":"pc->phone","kind":"sealed","text":"{\"id\":\"1\",\"ok\":true,\"result\":null}","wire":"GVVX6w1BWHV/TWkmuxcZLnJRePb90DXZ6a83rkc2L4pRYeTbEBLmnZDyt02AHKgiKg7C"}
 {"dir":"phone->pc","kind":"sealed","text":"{\"id\":\"2\",\"cmd\":\"deck_view_open\",\"params\":{}}","wire":"L2tbB6vVNrH0yPMooIb96Tw3iJQt8LUw9f67GKWl4+7YyQR0QNDNUDKpO5of1Z3RUAmXMdE4g/dZzpJt4+4="}
@@ -14,6 +14,5 @@
 {"dir":"pc->phone","kind":"sealed","text":"{\"id\":\"4\",\"ok\":false,\"error\":\"forbidden\"}","wire":"9XlxxW/ym/EW6kOApmRsqE3sBp7o+y2AkYXAcV9tOjJXYoh35nb8MDbN3605amThCaYDinZlRl1y0w=="}
 {"dir":"phone->pc","kind":"sealed","text":"{\"id\":\"5\",\"cmd\":\"rm_rf\",\"params\":{}}","wire":"KQeWbAvgKs2bKz4jv7xMoWBF1akyElp4s19BoWPq+hiAMgP8jfWb7YPUOzX/Eoyp9GYvqtg="}
 {"dir":"pc->phone","kind":"sealed","text":"{\"id\":\"5\",\"ok\":false,\"error\":\"forbidden\"}","wire":"I6gvZ/x+hXB5/+8p93vPhCC0EFkRzQdb0XeIyahP1oa2NaZdnFvIx96/Ga/P/m0ENaV2selanTBRIw=="}
-{"dir":"phone->pc","kind":"sealed","text":"{\"input\":\"move\",\"dx\":3,\"dy\":4}","wire":"yA8/tqR0ipPx/JD3B7VrVHxAUn0oGEC6K1f4JqJ9vcFkdPuzpxa8D/KZShlTczg="}
-{"dir":"phone->pc","kind":"sealed","text":"{\"id\":\"6\",\"cmd\":\"set_device_info\",\"params\":{}}","wire":"x8aNnVcaj6CAZT0SK1huTEE6YnGQiGldxkyDgI7SfnNYIAZhiFghZZMgZ9fQbf90OezwO7qc66Gfg5cxAKAB"}
+{"dir":"phone->pc","kind":"sealed","text":"{\"id\":\"6\",\"cmd\":\"set_device_info\",\"params\":{}}","wire":"yA8/tq4mxcXl5J64C65qVGpARWB+fRfzf1riYccgroZIn7d9hPRmB9Pl80qKW65f+6cTF57t6bNiOLck+7Vr"}
 {"dir":"pc->phone","kind":"sealed","text":"{\"id\":\"6\",\"ok\":true,\"result\":{\"cmd\":\"set_device_info\"}}","wire":"z8KyNKWTxNs2Lset/44Ods4LP5fbvq35Lv1SOC34BjQxMip7nrova5c1R5iTI5Cj4XNRa/a5rpLmy0JRCwIz0YBCK8H+0tGY"}

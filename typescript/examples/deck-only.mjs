@@ -1,5 +1,4 @@
-// A deck-only client in about a hundred lines: layers session + deck + theme, nothing of L4.
-// It proves the protocol does not force input injection on a client that only shows the deck.
+// A deck-only client in about a hundred lines: layers session + deck + theme.
 //
 //   node typescript/examples/deck-only.mjs ws://<pc>:7878/ws [--state ./deck-only.json] [--pair]
 //
@@ -48,10 +47,5 @@ link.onPhase(async (phase, detail) => {
   console.log('granted:', JSON.stringify(link.getSession()), 'features:', JSON.stringify(link.getFeatures()));
   const view = await link.api.deckViewOpen({ cols: 4, rows: 2 });
   console.log('deck view:', view.tiles.length, 'tiles');
-  // Everything of the control layer is refused, whatever the user allowed this device.
-  for (const [name, call] of [['control_recheck', () => link.api.controlRecheck()], ['remote_overlay', () => link.api.remoteOverlay('toggle')]]) {
-    await call().then(() => { console.error(`${name} was allowed!`); done(1); }, (e) => console.log(`${name}:`, e.message));
-  }
-  link.sendInput({ input: 'move', dx: 50, dy: 50 }); // never reaches the PC's input
   setTimeout(() => done(0), 500);
 });

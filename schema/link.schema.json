@@ -33,7 +33,7 @@
           ]
         },
         "push": {
-          "description": "**A client that only shows what the host sends:** it asks for nothing. After `approved` the\nhost pushes the session's state as events (`theme` with its spec and images,\n`control-status`, `power-info`) and again when it changes, and a `heartbeat` event every few\nseconds in place of the client's `ping`. Needs `binary`.",
+          "description": "**A client that only shows what the host sends:** it asks for nothing. After `approved` the\nhost pushes the session's state as events (`theme` with its spec and images,\n`power-info`) and again when it changes, and a `heartbeat` event every few\nseconds in place of the client's `ping`. Needs `binary`.",
           "type": "boolean"
         }
       },
@@ -113,31 +113,11 @@
       "type": "object"
     },
     "Features": {
-      "description": "The phone modes one paired phone may use (Devices → the phone). A new phone gets Deck only.\nThe host refuses the commands, input frames and events of a mode that is off. A field missing\nin a stored file reads as a new phone's value; unknown keys of removed features are ignored.\nThis is the *user's* switch per device, not a capability of the device (see `caps`).",
+      "description": "The modes one paired phone may use (Devices → the phone). A new phone gets the deck.\nThe host refuses the commands and events of a mode that is off. A field missing in a stored\nfile reads as a new phone's value; keys of removed modes (`mouse`, `keyboard`, `gamepad`,\n`presenter`) are ignored when read and no longer sent.\nThis is the *user's* switch per device, not a capability of the device (see `caps`).",
       "properties": {
         "deck": {
           "default": true,
           "description": "Deck mode: the deck profiles and their actions.",
-          "type": "boolean"
-        },
-        "gamepad": {
-          "default": false,
-          "description": "Gamepad mode: a virtual controller.",
-          "type": "boolean"
-        },
-        "keyboard": {
-          "default": false,
-          "description": "Keyboard mode: keys and typed text.",
-          "type": "boolean"
-        },
-        "mouse": {
-          "default": false,
-          "description": "Mouse mode: pointer, clicks, scroll, and its overlay button.",
-          "type": "boolean"
-        },
-        "presenter": {
-          "default": false,
-          "description": "Presenter mode: slide keys and the laser dot.",
           "type": "boolean"
         }
       },
@@ -280,232 +260,6 @@
       ],
       "type": "object"
     },
-    "InputFrame": {
-      "description": "A Control-mode frame. Moves are px, scroll is notches (+dy = down).",
-      "oneOf": [
-        {
-          "properties": {
-            "dx": {
-              "format": "double",
-              "type": "number"
-            },
-            "dy": {
-              "format": "double",
-              "type": "number"
-            },
-            "input": {
-              "const": "move",
-              "type": "string"
-            }
-          },
-          "required": [
-            "input",
-            "dx",
-            "dy"
-          ],
-          "type": "object"
-        },
-        {
-          "properties": {
-            "button": {
-              "type": "string"
-            },
-            "down": {
-              "type": "boolean"
-            },
-            "input": {
-              "const": "button",
-              "type": "string"
-            }
-          },
-          "required": [
-            "input",
-            "button",
-            "down"
-          ],
-          "type": "object"
-        },
-        {
-          "properties": {
-            "dx": {
-              "default": 0.0,
-              "format": "double",
-              "type": "number"
-            },
-            "dy": {
-              "default": 0.0,
-              "format": "double",
-              "type": "number"
-            },
-            "input": {
-              "const": "scroll",
-              "type": "string"
-            }
-          },
-          "required": [
-            "input"
-          ],
-          "type": "object"
-        },
-        {
-          "properties": {
-            "input": {
-              "const": "text",
-              "type": "string"
-            },
-            "text": {
-              "type": "string"
-            }
-          },
-          "required": [
-            "input",
-            "text"
-          ],
-          "type": "object"
-        },
-        {
-          "properties": {
-            "input": {
-              "const": "keys",
-              "type": "string"
-            },
-            "vks": {
-              "items": {
-                "format": "uint32",
-                "minimum": 0,
-                "type": "integer"
-              },
-              "type": "array"
-            }
-          },
-          "required": [
-            "input",
-            "vks"
-          ],
-          "type": "object"
-        },
-        {
-          "description": "One key down or up (Keyboard mode); `repeat` = the phone's auto-repeat of a held key.",
-          "properties": {
-            "down": {
-              "type": "boolean"
-            },
-            "input": {
-              "const": "key",
-              "type": "string"
-            },
-            "repeat": {
-              "default": false,
-              "type": "boolean"
-            },
-            "vk": {
-              "format": "uint32",
-              "minimum": 0,
-              "type": "integer"
-            }
-          },
-          "required": [
-            "input",
-            "vk",
-            "down"
-          ],
-          "type": "object"
-        },
-        {
-          "description": "The whole gamepad state (Gamepad mode). Sticks -1..1 (+y up), triggers 0..1.",
-          "properties": {
-            "buttons": {
-              "default": 0,
-              "format": "uint32",
-              "minimum": 0,
-              "type": "integer"
-            },
-            "input": {
-              "const": "pad",
-              "type": "string"
-            },
-            "lt": {
-              "default": 0.0,
-              "format": "float",
-              "type": "number"
-            },
-            "lx": {
-              "default": 0.0,
-              "format": "float",
-              "type": "number"
-            },
-            "ly": {
-              "default": 0.0,
-              "format": "float",
-              "type": "number"
-            },
-            "rt": {
-              "default": 0.0,
-              "format": "float",
-              "type": "number"
-            },
-            "rx": {
-              "default": 0.0,
-              "format": "float",
-              "type": "number"
-            },
-            "ry": {
-              "default": 0.0,
-              "format": "float",
-              "type": "number"
-            },
-            "type": {
-              "type": "string"
-            }
-          },
-          "required": [
-            "input",
-            "type"
-          ],
-          "type": "object"
-        },
-        {
-          "description": "Unplug this phone's gamepad (it left Gamepad mode).",
-          "properties": {
-            "input": {
-              "const": "padoff",
-              "type": "string"
-            }
-          },
-          "required": [
-            "input"
-          ],
-          "type": "object"
-        },
-        {
-          "description": "Presenter laser: move the dot by dx, dy (widths of the monitor it is on), or take it away.",
-          "properties": {
-            "dx": {
-              "default": 0.0,
-              "format": "double",
-              "type": "number"
-            },
-            "dy": {
-              "default": 0.0,
-              "format": "double",
-              "type": "number"
-            },
-            "input": {
-              "const": "pointer",
-              "type": "string"
-            },
-            "on": {
-              "type": "boolean"
-            }
-          },
-          "required": [
-            "input",
-            "on"
-          ],
-          "type": "object"
-        }
-      ]
-    },
     "Layer": {
       "description": "What part of the protocol a message belongs to. A client lists the layers it speaks in\n`hello.caps.layers`; the host answers with what it allows in `approved.layers`. Missing =\neverything (what phones do today), then narrowed by the user's feature switches.\n\nL0 (the Noise link and `/discover`) belongs to the transport and is not a layer here.",
       "oneOf": [
@@ -522,11 +276,6 @@
         {
           "const": "theme",
           "description": "L3: theme, background, power info.",
-          "type": "string"
-        },
-        {
-          "const": "control",
-          "description": "L4: control (input frames, overlay button, control status).",
           "type": "string"
         }
       ]
@@ -644,9 +393,6 @@
     "hello": {
       "$ref": "#/$defs/Hello"
     },
-    "input": {
-      "$ref": "#/$defs/InputFrame"
-    },
     "layer": {
       "$ref": "#/$defs/Layer"
     },
@@ -673,7 +419,6 @@
     "command",
     "response",
     "event",
-    "input",
     "features",
     "layer",
     "discover"

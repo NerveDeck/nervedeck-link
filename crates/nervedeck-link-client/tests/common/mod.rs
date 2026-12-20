@@ -1,15 +1,15 @@
 //! A fake app behind the real host crates, for the client's tests.
 #![allow(dead_code)]
 
-use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::atomic::Ordering;
 use std::sync::{Arc, Mutex};
 
 use async_trait::async_trait;
 use nervedeck_link_client::{channel_pair, ChannelSocket};
 use nervedeck_link_host::noise::StaticKey;
-use nervedeck_link_host::protocol::{Command, Features, InputFrame};
+use nervedeck_link_host::protocol::{Command, Features};
 use nervedeck_link_host::{
-    Caller, Device, Inbound, InputSink, Io, LinkBackend, Outbound, PairDecision, PairRequest, SessionHandle, SessionOpen,
+    Caller, Device, Inbound, Io, LinkBackend, Outbound, PairDecision, PairRequest, SessionHandle, SessionOpen,
 };
 use serde_json::{json, Value};
 use tokio::sync::{broadcast, mpsc, oneshot, watch, Notify};
@@ -19,29 +19,12 @@ pub struct Mock {
     pub devices: Mutex<Vec<(String, Device)>>,
     pub bus: broadcast::Sender<String>,
     pub perms: Mutex<Vec<watch::Sender<Features>>>,
-    pub input: Arc<Mutex<Vec<InputFrame>>>,
-    pub released: Arc<AtomicUsize>,
     pub commands: Mutex<Vec<(String, Option<Vec<nervedeck_link_host::protocol::Layer>>)>>,
     pub refuse: Mutex<Option<String>>,
     pub cancel: Arc<Notify>,
     pub out_bytes: Mutex<Vec<mpsc::UnboundedSender<Vec<u8>>>>,
     /// `(push, have)` of each session opened.
     pub opened: Mutex<Vec<(bool, Vec<String>)>>,
-}
-
-struct Sink {
-    log: Arc<Mutex<Vec<InputFrame>>>,
-    released: Arc<AtomicUsize>,
-}
-impl InputSink for Sink {
-    fn push(&self, f: InputFrame) {
-        self.log.lock().unwrap().push(f);
-    }
-}
-impl Drop for Sink {
-    fn drop(&mut self) {
-        self.released.fetch_add(1, Ordering::SeqCst);
-    }
 }
 
 impl Mock {
@@ -51,8 +34,6 @@ impl Mock {
             devices: Mutex::default(),
             bus: broadcast::channel(16).0,
             perms: Mutex::default(),
-            input: Arc::default(),
-            released: Arc::default(),
             commands: Mutex::default(),
             refuse: Mutex::default(),
             cancel: Arc::new(Notify::new()),
@@ -91,7 +72,7 @@ impl LinkBackend for Mock {
     }
     fn cancel_pairing(&self, _: &str) {}
     fn complete_pairing(&self, id: &str, label: &str, _: Option<&str>, key_b64: &str) -> Features {
-        let f = Features { mouse: true, ..Features::default() };
+        let f = Features::default();
         self.devices.lock().unwrap().push((key_b64.to_owned(), Device { id: id.into(), label: label.into(), features: f }));
         f
     }
@@ -110,9 +91,6 @@ impl LinkBackend for Mock {
             Command::DeckViewIntent => Err("slice failed".into()),
             _ => Ok(json!({ "cmd": cmd.name() })),
         }
-    }
-    fn open_input(&self, _: &Caller, _: mpsc::UnboundedSender<String>) -> Option<Box<dyn InputSink>> {
-        Some(Box::new(Sink { log: Arc::clone(&self.input), released: Arc::clone(&self.released) }))
     }
 }
 

@@ -15,5 +15,5 @@ test('every command of the table has an api function and nothing else is called'
 test('the table is protocol 1 and knows the events outside the shared bus', () => {
   assert.equal(PROTOCOL, 1);
   const direct = EVENTS.filter((e) => !e.bus).map((e) => e.name).sort();
-  assert.deepEqual(direct, ['control-error', 'control-status', 'deck-tiles', 'deck-view', 'heartbeat', 'host-info', 'pad-rumble', 'permissions', 'power-info', 'theme']);
+  assert.deepEqual(direct, ['deck-tiles', 'deck-view', 'heartbeat', 'host-info', 'permissions', 'power-info', 'theme']);
 });

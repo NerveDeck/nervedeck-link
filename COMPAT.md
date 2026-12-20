@@ -21,6 +21,16 @@ change and needs a line here.
 
 ## Changes
 
+- 2026-12-20, removal (protocol stays 1; recordings changed): **the phone is a deck.** The Mouse,
+  Keyboard, Gamepad and Presenter modes are gone from the phone app, and with them the control layer:
+  `{"input": …}` frames, `remote_overlay`, `control_recheck`, the events `control-status`,
+  `control-error` and `pad-rumble`, and the layer `control`. `features` is now `{deck}` only:
+  `approved` and `permissions` carry `{"deck": …}`; a stored file or a client that still has the old
+  keys is read as before (they are ignored). A phone of the old modes that still sends an input frame
+  gets no reply, as when its mode was off. A client that declares `layers` must not list `control`
+  (its `hello` would not parse); no released client does (the Flutter phone declares none). The
+  recordings with an `approved` or `permissions` frame changed; `input-released-on-disconnect` is gone.
+
 - 2026-12-19, additive (protocol stays 1, no recording changes): `host-info` may carry `urls`, every
   WebSocket address the host can be reached at (LAN first, then any VPN or overlay one: Tailscale, ZeroTier, Hamachi, …), from the
   app's `LinkBackend::reach_urls`. Only approved devices get it; `/discover` is unchanged. Clients that

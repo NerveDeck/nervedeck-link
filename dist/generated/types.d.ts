@@ -8,7 +8,7 @@
  * This interface was referenced by `Link`'s JSON-Schema
  * via the `definition` "Layer".
  */
-export type Layer = "session" | "deck" | "theme" | "control";
+export type Layer = "session" | "deck" | "theme";
 /**
  * The host's sealed answers to `hello`.
  *
@@ -37,53 +37,6 @@ export type HandshakeOut = {
     type: "denied";
 };
 /**
- * A Control-mode frame. Moves are px, scroll is notches (+dy = down).
- *
- * This interface was referenced by `Link`'s JSON-Schema
- * via the `definition` "InputFrame".
- */
-export type InputFrame = {
-    dx: number;
-    dy: number;
-    input: "move";
-} | {
-    button: string;
-    down: boolean;
-    input: "button";
-} | {
-    dx?: number;
-    dy?: number;
-    input: "scroll";
-} | {
-    input: "text";
-    text: string;
-} | {
-    input: "keys";
-    vks: number[];
-} | {
-    down: boolean;
-    input: "key";
-    repeat?: boolean;
-    vk: number;
-} | {
-    buttons?: number;
-    input: "pad";
-    lt?: number;
-    lx?: number;
-    ly?: number;
-    rt?: number;
-    rx?: number;
-    ry?: number;
-    type: string;
-} | {
-    input: "padoff";
-} | {
-    dx?: number;
-    dy?: number;
-    input: "pointer";
-    on: boolean;
-};
-/**
  * Root of the schema: every frame of the link by name.
  */
 export interface Link {
@@ -94,7 +47,6 @@ export interface Link {
     features: Features;
     handshake_out: HandshakeOut;
     hello: Hello;
-    input: InputFrame;
     layer: Layer;
     noise_init: NoiseInit;
     noise_next: NoiseNext;
@@ -139,7 +91,7 @@ export interface Caps {
     /**
      * **A client that only shows what the host sends:** it asks for nothing. After `approved` the
      * host pushes the session's state as events (`theme` with its spec and images,
-     * `control-status`, `power-info`) and again when it changes, and a `heartbeat` event every few
+     * `power-info`) and again when it changes, and a `heartbeat` event every few
      * seconds in place of the client's `ping`. Needs `binary`.
      */
     push?: boolean;
@@ -190,9 +142,10 @@ export interface EventFrame {
     };
 }
 /**
- * The phone modes one paired phone may use (Devices → the phone). A new phone gets Deck only.
- * The host refuses the commands, input frames and events of a mode that is off. A field missing
- * in a stored file reads as a new phone's value; unknown keys of removed features are ignored.
+ * The modes one paired phone may use (Devices → the phone). A new phone gets the deck.
+ * The host refuses the commands and events of a mode that is off. A field missing in a stored
+ * file reads as a new phone's value; keys of removed modes (`mouse`, `keyboard`, `gamepad`,
+ * `presenter`) are ignored when read and no longer sent.
  * This is the *user's* switch per device, not a capability of the device (see `caps`).
  *
  * This interface was referenced by `Link`'s JSON-Schema
@@ -203,22 +156,6 @@ export interface Features {
      * Deck mode: the deck profiles and their actions.
      */
     deck?: boolean;
-    /**
-     * Gamepad mode: a virtual controller.
-     */
-    gamepad?: boolean;
-    /**
-     * Keyboard mode: keys and typed text.
-     */
-    keyboard?: boolean;
-    /**
-     * Mouse mode: pointer, clicks, scroll, and its overlay button.
-     */
-    mouse?: boolean;
-    /**
-     * Presenter mode: slide keys and the laser dot.
-     */
-    presenter?: boolean;
 }
 /**
  * The first sealed frame.
