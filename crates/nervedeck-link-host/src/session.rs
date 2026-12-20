@@ -305,6 +305,17 @@ struct EventOut<T: Serialize> {
 }
 
 /// `{"event":"…` frames only: the cheap check used on frames bound for a device that declared layers.
+/// Who this host is, pushed on connect so the client need not ask (`/discover`). `urls` (only
+/// when the app has any) are the addresses a paired phone may also try, such as a VPN one.
+fn host_info(backend: &dyn LinkBackend) -> String {
+    let mut payload = serde_json::json!({ "name": backend.host_name(), "id": backend.pc_id() });
+    let urls = backend.reach_urls();
+    if !urls.is_empty() {
+        payload["urls"] = serde_json::json!(urls);
+    }
+    serde_json::json!({ "event": "host-info", "payload": payload }).to_string()
+}
+
 fn event_of(text: &str) -> Option<&str> {
     let rest = text.strip_prefix("{\"event\":\"")?;
     Some(&rest[..rest.find('"')?])
@@ -350,8 +361,7 @@ async fn serve(mut conn: Conn, peer: SocketAddr, backend: Arc<dyn LinkBackend>, 
     });
     if push {
         // Who this host is, so the client need not ask (`/discover`).
-        let info = serde_json::json!({ "event": "host-info", "payload": { "name": backend.host_name(), "id": backend.pc_id() } });
-        let _ = lane_tx.send(Lane::Text(info.to_string()));
+        let _ = lane_tx.send(Lane::Text(host_info(backend.as_ref())));
     }
     let session_id = handle.id;
     let cancel = handle.cancel;
@@ -537,4 +547,69 @@ async fn serve(mut conn: Conn, peer: SocketAddr, backend: Arc<dyn LinkBackend>, 
     drop(input);
     backend.session_closed(session_id);
     info!("Control gateway: client {peer} disconnected");
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::backend::{Device, SessionHandle};
+    use async_trait::async_trait;
+    use nervedeck_link_noise::StaticKey;
+    use serde_json::{json, Value};
+    use tokio::sync::oneshot;
+
+    struct Host(Vec<String>, StaticKey);
+
+    #[async_trait]
+    impl LinkBackend for Host {
+        fn host_name(&self) -> String {
+            "pc".into()
+        }
+        fn pc_id(&self) -> String {
+            "0123456789abcdef".into()
+        }
+        fn static_key(&self) -> &StaticKey {
+            &self.1
+        }
+        fn reach_urls(&self) -> Vec<String> {
+            self.0.clone()
+        }
+        fn device_by_key(&self, _: &str) -> Option<Device> {
+            None
+        }
+        fn note_phone_id(&self, _: &str, _: &str) {}
+        fn begin_pairing(&self, _: &PairRequest) -> Result<oneshot::Receiver<PairDecision>, String> {
+            Err("no".into())
+        }
+        fn cancel_pairing(&self, _: &str) {}
+        fn complete_pairing(&self, _: &str, _: &str, _: Option<&str>, _: &str) -> Features {
+            Features::default()
+        }
+        fn session_opened(&self, _: SessionOpen) -> SessionHandle {
+            unreachable!()
+        }
+        fn session_closed(&self, _: u64) {}
+        async fn command(&self, _: &Caller, _: Command, _: Value) -> Result<Value, String> {
+            Ok(Value::Null)
+        }
+        fn open_input(&self, _: &Caller, _: mpsc::UnboundedSender<String>) -> Option<Box<dyn InputSink>> {
+            None
+        }
+    }
+
+    fn info(urls: &[&str]) -> Value {
+        let host = Host(urls.iter().map(|u| u.to_string()).collect(), StaticKey::generate());
+        serde_json::from_str(&host_info(&host)).unwrap()
+    }
+
+    #[test]
+    fn host_info_without_other_addresses_is_unchanged() {
+        assert_eq!(info(&[]), json!({ "event": "host-info", "payload": { "name": "pc", "id": "0123456789abcdef" } }));
+    }
+
+    #[test]
+    fn host_info_carries_the_addresses_a_phone_may_try() {
+        let urls = ["ws://192.168.1.5:7878/ws", "ws://100.101.102.103:7878/ws"];
+        assert_eq!(info(&urls)["payload"]["urls"], json!(urls));
+    }
 }
