@@ -1,0 +1,2 @@
+# Fixtures are compared byte for byte with recorded sessions, which use LF on every OS.
+fixtures/** text eol=lf
