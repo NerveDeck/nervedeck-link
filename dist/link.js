@@ -30,9 +30,6 @@
  * swaps addresses / device key without dropping a working socket.
  *   • command:   client → { id, cmd, params }   server → { id, ok, result|error }
  *   • event:     server → { event, payload }
- *   • input:     client → { input:"move"|"button"|"scroll"|"text"|"keys"|…, … }
- *                Control mode, fire-and-forget (no id, no reply); the PC answers
- *                failures with a `control-error` event.
  *
  * Lifecycle: `suspend()` closes the socket and stops retrying while the app is in the
  * background; `resume()` reconnects at once, reporting the `resuming` phase (not `connecting`)
@@ -573,12 +570,6 @@ export function createLink(wsUrls, label = 'NerveDeck', { repairStaleToken = tru
             send({ id, cmd: name, params });
         });
     }
-    /** Control mode: send one input frame, no reply. False when it couldn't go out. */
-    function sendInput(frame) {
-        if (!approved)
-            return false;
-        return send(frame);
-    }
     /**
      * Every image the PC sends (binary mode), as it arrives: with the event that names it, or before
      * the answer that needs it. `bytes` is only valid during the call (copy it to keep it). Returns
@@ -628,7 +619,7 @@ export function createLink(wsUrls, label = 'NerveDeck', { repairStaleToken = tru
             expectedPc = nextPc;
     }
     return {
-        api, call: cmd, listen, isBinary, isPush, onAsset, onPhase, getPhase, retry, close, suspend, resume, reconnectNow, sendInput,
+        api, call: cmd, listen, isBinary, isPush, onAsset, onPhase, getPhase, retry, close, suspend, resume, reconnectNow,
         getUrl, setTarget, getFeatures, onFeatures, getSession,
     };
 }

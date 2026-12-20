@@ -20,7 +20,6 @@ OUT2=$(node typescript/examples/deck-only.mjs "ws://127.0.0.1:$PORT/ws" --state 
 echo "$OUT2"
 echo "--- host saw"; cat "$LOG"
 echo "$OUT1" | grep -q 'granted: {"protocol":1,"layers":\["session","deck","theme"\]}'
-echo "$OUT1" | grep -q 'control_recheck: forbidden'
 echo "$OUT2" | grep -q 'deck view: 2 tiles'
 # the Rust client, same run: pair, then reconnect with the pinned key
 RS=$(mktemp); rm -f "$RS"
@@ -31,10 +30,7 @@ R2=$(./target/debug/examples/deck_only "ws://127.0.0.1:$PORT/ws" "$RS.json")
 echo "$R2"
 rm -f "$RS.json"
 echo "$R1" | grep -q 'granted: Some((1, \[Session, Deck, Theme\]))'
-echo "$R1" | grep -q 'control_recheck: forbidden'
 echo "$R2" | grep -q 'deck view: 2 tiles'
 grep -q 'PAIR Deck-only example (Rust)' "$LOG"
 grep -q 'PAIR Deck-only example' "$LOG"
-! grep -q 'INPUT' "$LOG"
-! grep -q 'CMD control_recheck' "$LOG"
 echo E2E_OK

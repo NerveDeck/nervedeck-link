@@ -31,16 +31,6 @@ export const COMMANDS = [
         "feature": "deck",
         "layer": "deck",
         "name": "deck_view_intent"
-    },
-    {
-        "feature": null,
-        "layer": "control",
-        "name": "control_recheck"
-    },
-    {
-        "feature": "mouse",
-        "layer": "control",
-        "name": "remote_overlay"
     }
 ];
 export const EVENTS = [
@@ -71,12 +61,6 @@ export const EVENTS = [
     {
         "bus": false,
         "feature": null,
-        "layer": "control",
-        "name": "control-status"
-    },
-    {
-        "bus": false,
-        "feature": null,
         "layer": "theme",
         "name": "power-info"
     },
@@ -91,17 +75,5 @@ export const EVENTS = [
         "feature": null,
         "layer": "session",
         "name": "heartbeat"
-    },
-    {
-        "bus": false,
-        "feature": null,
-        "layer": "control",
-        "name": "control-error"
-    },
-    {
-        "bus": false,
-        "feature": null,
-        "layer": "control",
-        "name": "pad-rumble"
     }
 ];

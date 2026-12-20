@@ -7,7 +7,6 @@
 use std::sync::Arc;
 
 use nervedeck_link_client::noise::{self, StaticKey};
-use nervedeck_link_client::protocol::InputFrame;
 use nervedeck_link_client::{channel_pair, Announce, ChannelSocket, ConnectError, ConnectOptions, Link};
 use serde_json::Value;
 
@@ -23,7 +22,7 @@ enum End {
 
 fn ends(name: &str) -> Option<End> {
     Some(match name {
-        "xx-pair-approve" | "ik-known-device" | "input-released-on-disconnect" | "versioned-deck-only" => End::Approved,
+        "xx-pair-approve" | "ik-known-device" | "versioned-deck-only" => End::Approved,
         "denied-other-pc" => End::Err(ConnectError::OtherPc),
         "denied-pc-key-changed" => End::Err(ConnectError::PcKeyChanged),
         "denied-not-approved" => End::Err(ConnectError::NotApproved),
@@ -49,7 +48,7 @@ async fn every_recorded_conversation_replays_byte_for_byte() {
         replay(&name, &path, end).await;
         replayed += 1;
     }
-    assert!(replayed >= 11, "only {replayed} fixtures replayed");
+    assert!(replayed >= 10, "only {replayed} fixtures replayed");
 }
 
 async fn replay(name: &str, path: &std::path::Path, end: End) {
@@ -100,7 +99,7 @@ async fn replay(name: &str, path: &std::path::Path, end: End) {
             }
             continue;
         }
-        // A phone frame. After the handshake it is a call or an input frame the test makes.
+        // A phone frame. After the handshake it is a call the test makes.
         if line["kind"] == "sealed" && saw_hello {
             if link.is_none() {
                 let joined = connecting.take().expect("connect task").await.unwrap();
@@ -118,8 +117,6 @@ async fn replay(name: &str, path: &std::path::Path, end: End) {
             if let Some(cmd) = frame["cmd"].as_str() {
                 let (cmd, params) = (cmd.to_owned(), frame["params"].clone());
                 calls.push(tokio::spawn(async move { l.call_named(&cmd, params).await }));
-            } else if frame.get("input").is_some() {
-                l.input(serde_json::from_value::<InputFrame>(frame).unwrap()).unwrap();
             } else {
                 panic!("{name}: cannot drive {frame}");
             }
@@ -128,13 +125,8 @@ async fn replay(name: &str, path: &std::path::Path, end: End) {
             saw_hello = true;
         }
         let sent = from_client.recv().await.unwrap_or_else(|| panic!("{name}: the client stopped sending"));
-        // An input frame is re-serialized from its typed form: serde writes an integral f64 as `1.0`
-        // where the recording has `1` (the same JSON number, other bytes). It must still go out, in
-        // order; every other frame is compared byte for byte (later messages do not depend on it).
-        let is_input = line["kind"] == "sealed" && saw_hello && serde_json::from_str::<Value>(&text(line)).unwrap().get("input").is_some();
-        if !is_input {
-            assert_eq!(sent, line["wire"].as_str().unwrap(), "{name}: a phone frame differs from the recording");
-        }
+        // Every frame is compared byte for byte.
+        assert_eq!(sent, line["wire"].as_str().unwrap(), "{name}: a phone frame differs from the recording");
     }
 
     if let Some(handle) = connecting.take() {

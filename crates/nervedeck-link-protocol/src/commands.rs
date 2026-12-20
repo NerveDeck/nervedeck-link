@@ -53,10 +53,6 @@ commands! {
     ReportInstanceError => "report_instance_error", Deck, Gate::Feature(Feature::Deck);
     DeckViewOpen => "deck_view_open", Deck, Gate::Feature(Feature::Deck);
     DeckViewIntent => "deck_view_intent", Deck, Gate::Feature(Feature::Deck);
-    // L4 control
-    // The user tapped Retry in a control mode: the host looks again and pushes `control-status`.
-    ControlRecheck => "control_recheck", Control, Gate::Open;
-    RemoteOverlay => "remote_overlay", Control, Gate::Feature(Feature::Mouse);
 }
 
 impl Command {

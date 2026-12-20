@@ -15,8 +15,6 @@ export declare function createApi(cmd: Call): {
         cardTint?: string;
     }) => Promise<any>;
     deckViewIntent: (intent: string, params?: Record<string, unknown>) => Promise<any>;
-    remoteOverlay: (verb: string) => Promise<any>;
-    controlRecheck: () => Promise<any>;
     setDeviceInfo: (info: {
         width: number;
         height: number;

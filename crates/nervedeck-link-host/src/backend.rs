@@ -3,7 +3,7 @@ use std::sync::Arc;
 
 use async_trait::async_trait;
 use nervedeck_link_noise::StaticKey;
-use nervedeck_link_protocol::{Command, Features, InputFrame, Layer};
+use nervedeck_link_protocol::{Command, Features, Layer};
 use serde_json::Value;
 use tokio::sync::{broadcast, mpsc, oneshot, watch, Notify};
 
@@ -64,7 +64,7 @@ pub struct SessionHandle {
     pub events: broadcast::Receiver<String>,
 }
 
-/// Who is calling: handed to every command and input sink.
+/// Who is calling: handed to every command.
 #[derive(Debug, Clone)]
 pub struct Caller {
     pub device_id: String,
@@ -74,14 +74,6 @@ pub struct Caller {
     pub layers: Option<Vec<Layer>>,
     /// The link runs in binary mode: raw-bytes frames can be sent to this device.
     pub binary: bool,
-}
-
-/// One device's input, in order. Dropping it releases whatever the device holds down (buttons,
-/// keys, its virtual gamepad, the laser dot): the session drops it when the device disconnects
-/// or loses a mode.
-pub trait InputSink: Send {
-    /// Queue a frame. Never blocks: if the injector is stuck the frame is dropped.
-    fn push(&self, frame: InputFrame);
 }
 
 /// What the app provides. The crate decides *whether* something may happen; the app does it.
@@ -125,6 +117,4 @@ pub trait LinkBackend: Send + Sync + 'static {
     async fn command_bytes(&self, caller: &Caller, cmd: Command, params: Value) -> Result<(Value, Vec<Vec<u8>>), String> {
         self.command(caller, cmd, params).await.map(|v| (v, Vec::new()))
     }
-    /// Start this device's input (on its first allowed input frame).
-    fn open_input(&self, caller: &Caller, out: mpsc::UnboundedSender<String>) -> Option<Box<dyn InputSink>>;
 }

@@ -36,16 +36,6 @@ export const COMMANDS = [
     "feature": "deck",
     "layer": "deck",
     "name": "deck_view_intent"
-  },
-  {
-    "feature": null,
-    "layer": "control",
-    "name": "control_recheck"
-  },
-  {
-    "feature": "mouse",
-    "layer": "control",
-    "name": "remote_overlay"
   }
 ] as const;
 export const EVENTS = [
@@ -76,12 +66,6 @@ export const EVENTS = [
   {
     "bus": false,
     "feature": null,
-    "layer": "control",
-    "name": "control-status"
-  },
-  {
-    "bus": false,
-    "feature": null,
     "layer": "theme",
     "name": "power-info"
   },
@@ -96,20 +80,8 @@ export const EVENTS = [
     "feature": null,
     "layer": "session",
     "name": "heartbeat"
-  },
-  {
-    "bus": false,
-    "feature": null,
-    "layer": "control",
-    "name": "control-error"
-  },
-  {
-    "bus": false,
-    "feature": null,
-    "layer": "control",
-    "name": "pad-rumble"
   }
 ] as const;
 
-export type CommandName = "ping" | "set_device_info" | "clear_error" | "report_instance_error" | "deck_view_open" | "deck_view_intent" | "control_recheck" | "remote_overlay";
-export type EventName = "deck-view" | "deck-tiles" | "permissions" | "theme" | "control-status" | "power-info" | "host-info" | "heartbeat" | "control-error" | "pad-rumble";
+export type CommandName = "ping" | "set_device_info" | "clear_error" | "report_instance_error" | "deck_view_open" | "deck_view_intent";
+export type EventName = "deck-view" | "deck-tiles" | "permissions" | "theme" | "power-info" | "host-info" | "heartbeat";

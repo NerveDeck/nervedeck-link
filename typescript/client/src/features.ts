@@ -5,10 +5,10 @@
  */
 import type { Features } from './generated/types.ts';
 
-export const FEATURE_KEYS = ['deck', 'mouse', 'keyboard', 'gamepad', 'presenter'] as const;
+export const FEATURE_KEYS = ['deck'] as const;
 
-/** A new phone on a PC: the deck only. */
-export const DECK_ONLY: Readonly<Features> = Object.freeze({ deck: true, mouse: false, keyboard: false, gamepad: false, presenter: false });
+/** A new phone on a PC: the deck (the only mode: the phone is a deck). */
+export const DECK_ONLY: Readonly<Features> = Object.freeze({ deck: true });
 
 /** The PC's set; a missing key reads as a new phone's value. */
 export function normalizeFeatures(raw: unknown): Readonly<Features> {

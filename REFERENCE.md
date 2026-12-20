@@ -12,11 +12,11 @@ This page says how the pieces fit.
 | L1 session | `hello`, `approval_pending`, `approved`, `denied`, `ping`, `set_device_info`, the `permissions` event |
 | L2 deck | `deck_view_open`, `deck_view_intent`, `clear_error`, `report_instance_error`; events `deck-view`, `deck-tiles` |
 | L3 theme | events `theme`, `power-info` (pushed; no command) |
-| L4 control | `control_recheck`, `remote_overlay`, `{"input": …}` frames; events `control-status`, `control-error`, `pad-rumble` |
 
 A client lists the layers it speaks in `hello.caps.layers`; missing = all (what phones do).
 The host never gives more than asked, and never more than the user's per-device modes allow.
-`features` (deck, mouse, keyboard, gamepad, presenter) are the user's switches per device;
+`features` (`deck`) is the user's switch per device (the phone is a deck; the old mouse, keyboard,
+gamepad and presenter modes and their layer, L4 control, are gone);
 `caps`/`layers` say what a client speaks. A command needs both: its layer open, its mode on.
 
 ## Deck view
@@ -37,11 +37,11 @@ hello, and the host then leaves out the raw deck events.
 - Events while open: `deck-view` (a whole view) and `deck-tiles` `{rev, base, tiles}`, the tiles of view
   `base` that changed (a client on another rev opens the view again).
 - **Nothing is read from the host with a command.** Icons arrive as descriptors whose images come in the frame
-  of the event that names them (binary kind 2); the theme (phone spec and images), `control-status`,
+  of the event that names them (binary kind 2); the theme (phone spec and images),
   `power-info`, `host-info` (`{name, id, urls?}`; `urls` = every `ws://` address the host can be reached
   at, such as a VPN one, sent only to approved devices) and a `heartbeat` are pushed (`caps.push`, see COMPAT.md). What a client sends is
-  what the user did (`deck_view_intent`, `remote_overlay`, input frames) and what the client is (`deck_view_open`:
-  the grid and the ink it shows; `set_device_info`; `control_recheck` = the user tapped Retry).
+  what the user did (`deck_view_intent`) and what the client is (`deck_view_open`: the grid and the ink
+  it shows; `set_device_info`).
 
 ## Handshake
 
@@ -50,7 +50,8 @@ hello, and the host then leaves out the raw deck events.
    prologue `nervedeck-link-v1`; every later frame is one base64 Noise message (1 flag byte + UTF-8 chunk).
 2. sealed: `hello{label, phone_id, pair[, protocol, caps]}` → `approved{features[, protocol, layers]}` |
    `approval_pending{code?}` then `approved` | `denied{reason}`.
-3. then `{id, cmd, params}` → `{id, ok, result|error}`, `{event, payload}`, `{"input": …}` (no reply).
+3. then `{id, cmd, params}` → `{id, ok, result|error}` and `{event, payload}`. An `{"input": …}` frame
+   from a phone of the old modes is ignored (no reply).
 
 Plain refusals before the link exists: `other-pc`, `pc-key-changed`, `handshake-failed`, "Update the
 NerveDeck phone app…". Sealed: `not-approved`, `approval timed out`, `protocol-unsupported`, the
@@ -59,10 +60,8 @@ user's own text, `expected hello frame`.
 ## Timers and limits
 
 Host pings every 20 s; a client silent for 60 s is dropped. Handshake frames: 10 s each. Approval:
-120 s. Approval prompts: one pending per IP, 3 in total, 30 s cooldown after a denial. Input queue:
-512 frames per connection (beyond that, dropped); queued moves and scrolls are summed, queued gamepad
-states keep the newest. A reassembled frame over 16 MiB is refused. Anything held (buttons, keys, the
-virtual gamepad, the laser) is released when the connection ends or the device loses the mode.
+120 s. Approval prompts: one pending per IP, 3 in total, 30 s cooldown after a denial. A reassembled
+frame over 16 MiB is refused.
 Phone side: connect 8 s, reconnect 2 s doubling to 15 s, heartbeat `ping` every 15 s (6 s to answer).
 
 ## Tests

@@ -26,14 +26,6 @@ export declare const COMMANDS: readonly [{
     readonly feature: "deck";
     readonly layer: "deck";
     readonly name: "deck_view_intent";
-}, {
-    readonly feature: null;
-    readonly layer: "control";
-    readonly name: "control_recheck";
-}, {
-    readonly feature: "mouse";
-    readonly layer: "control";
-    readonly name: "remote_overlay";
 }];
 export declare const EVENTS: readonly [{
     readonly bus: false;
@@ -58,11 +50,6 @@ export declare const EVENTS: readonly [{
 }, {
     readonly bus: false;
     readonly feature: null;
-    readonly layer: "control";
-    readonly name: "control-status";
-}, {
-    readonly bus: false;
-    readonly feature: null;
     readonly layer: "theme";
     readonly name: "power-info";
 }, {
@@ -75,16 +62,6 @@ export declare const EVENTS: readonly [{
     readonly feature: null;
     readonly layer: "session";
     readonly name: "heartbeat";
-}, {
-    readonly bus: false;
-    readonly feature: null;
-    readonly layer: "control";
-    readonly name: "control-error";
-}, {
-    readonly bus: false;
-    readonly feature: null;
-    readonly layer: "control";
-    readonly name: "pad-rumble";
 }];
-export type CommandName = "ping" | "set_device_info" | "clear_error" | "report_instance_error" | "deck_view_open" | "deck_view_intent" | "control_recheck" | "remote_overlay";
-export type EventName = "deck-view" | "deck-tiles" | "permissions" | "theme" | "control-status" | "power-info" | "host-info" | "heartbeat" | "control-error" | "pad-rumble";
+export type CommandName = "ping" | "set_device_info" | "clear_error" | "report_instance_error" | "deck_view_open" | "deck_view_intent";
+export type EventName = "deck-view" | "deck-tiles" | "permissions" | "theme" | "power-info" | "host-info" | "heartbeat";

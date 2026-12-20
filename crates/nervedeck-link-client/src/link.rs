@@ -2,7 +2,7 @@ use std::collections::HashMap;
 use std::time::Duration;
 
 use nervedeck_link_noise::Link as NoiseLink;
-use nervedeck_link_protocol::{Command, EventFrame, Features, InputFrame, Layer};
+use nervedeck_link_protocol::{Command, EventFrame, Features, Layer};
 use serde_json::Value;
 use tokio::sync::{broadcast, mpsc, oneshot, watch};
 use tokio::time::Instant;
@@ -54,7 +54,6 @@ pub struct Asset {
 
 enum Req {
     Call { cmd: String, params: Value, reply: oneshot::Sender<Result<Value, CallError>> },
-    Input(InputFrame),
     Close,
 }
 
@@ -99,12 +98,6 @@ impl Link {
         let (reply, answer) = oneshot::channel();
         self.req.send(Req::Call { cmd: cmd.to_owned(), params, reply }).map_err(|_| CallError::Closed)?;
         answer.await.map_err(|_| CallError::Closed)?
-    }
-
-    /// Fire-and-forget input (layer Control). No reply; failures come back as a `control-error`
-    /// event. A host drops frames of a mode that is off.
-    pub fn input(&self, frame: InputFrame) -> Result<(), CallError> {
-        self.req.send(Req::Input(frame)).map_err(|_| CallError::Closed)
     }
 
     /// The events the host pushes (`deck-tiles`, `permissions`, …). A receiver that falls behind
@@ -226,12 +219,6 @@ async fn run<S: Socket>(
             }
             req = req_rx.recv() => match req {
                 None | Some(Req::Close) => break 'session,
-                Some(Req::Input(frame)) => {
-                    let text = serde_json::to_string(&frame).expect("an input frame is JSON");
-                    if !send_text!(text) {
-                        break 'session;
-                    }
-                }
                 Some(Req::Call { cmd, params, reply }) => {
                     let id = seq.to_string();
                     seq += 1;

@@ -31,7 +31,7 @@ export type LinkOptions = {
      * `binary`: run the link as binary frames when the host agrees (no base64; the host can send
      * raw-bytes assets). `iconAtlas` (needs `binary`): tiles carry icon descriptors, their images come
      * with the events that name them. `push` (needs `binary`): this client asks the host for nothing;
-     * the host pushes `theme`, `control-status`, `power-info` and a `heartbeat` (watched here in place
+     * the host pushes `theme`, `power-info` and a `heartbeat` (watched here in place
      * of a `ping`). `have()`: the ids of the images this client keeps, so the host sends only new ones. */
     announce?: {
         layers?: Layer[];
@@ -54,8 +54,6 @@ export declare function createLink(wsUrls: string | string[], label: string | un
             cardTint?: string;
         }) => Promise<any>;
         deckViewIntent: (intent: string, params?: Record<string, unknown>) => Promise<any>;
-        remoteOverlay: (verb: string) => Promise<any>;
-        controlRecheck: () => Promise<any>;
         setDeviceInfo: (info: {
             width: number;
             height: number;
@@ -77,7 +75,6 @@ export declare function createLink(wsUrls: string | string[], label: string | un
     suspend: () => void;
     resume: () => void;
     reconnectNow: () => void;
-    sendInput: (frame: Record<string, unknown>) => boolean;
     getUrl: () => string;
     setTarget: ({ urls: nextUrls, deviceKey: nextKey, pcId: nextPc }?: {
         urls?: string[];

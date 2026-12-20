@@ -1,4 +1,4 @@
-//! A deck-only client in Rust: layers session + deck + theme, nothing of the control layer. The
+//! A deck-only client in Rust: layers session + deck + theme. The
 //! skeleton of an adapter's connection (the twin of `typescript/examples/deck-only.mjs`).
 //!
 //!   cargo run -p nervedeck-link-client --example deck_only -- ws://<pc>:7878/ws [state.json] [--pair]
@@ -7,7 +7,7 @@
 //! this client's key and the PC's pinned key, so later runs reconnect without a prompt.
 
 use nervedeck_link_client::noise::StaticKey;
-use nervedeck_link_client::protocol::{Command, InputFrame, Layer};
+use nervedeck_link_client::protocol::{Command, Layer};
 use nervedeck_link_client::{Announce, ConnectOptions, Link, WsSocket};
 use serde_json::{json, Value};
 
@@ -48,17 +48,6 @@ async fn main() {
 
     let view = link.call(Command::DeckViewOpen, json!({ "cols": 4, "rows": 2 })).await.expect("deck_view_open");
     println!("deck view: {} tiles", view["tiles"].as_array().map_or(0, Vec::len));
-    // The control layer is refused, whatever the user allowed this device.
-    for cmd in [Command::ControlRecheck, Command::RemoteOverlay] {
-        match link.call(cmd, json!({"verb": "toggle"})).await {
-            Ok(_) => {
-                eprintln!("{} was allowed!", cmd.name());
-                std::process::exit(1);
-            }
-            Err(e) => println!("{}: {e}", cmd.name()),
-        }
-    }
-    link.input(InputFrame::Move { dx: 50.0, dy: 50.0 }).unwrap(); // never reaches the PC's input
     link.close();
     link.closed().await;
 }

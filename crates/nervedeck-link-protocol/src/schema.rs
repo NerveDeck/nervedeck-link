@@ -4,7 +4,7 @@
 use schemars::JsonSchema;
 use serde::Serialize;
 
-use crate::{Caps, CommandFrame, Discover, EventFrame, Features, HandshakeOut, Hello, InputFrame, Layer, NoiseInit, NoiseNext, NoiseOut, ResponseFrame};
+use crate::{Caps, CommandFrame, Discover, EventFrame, Features, HandshakeOut, Hello, Layer, NoiseInit, NoiseNext, NoiseOut, ResponseFrame};
 
 /// Root of the schema: every frame of the link by name.
 #[derive(Serialize, JsonSchema)]
@@ -19,7 +19,6 @@ struct Link {
     command: CommandFrame,
     response: ResponseFrame,
     event: EventFrame,
-    input: InputFrame,
     features: Features,
     layer: Layer,
     discover: Discover,
@@ -113,13 +112,10 @@ mod tests {
         let deck_off = Features { deck: false, ..Features::default() };
         assert!(!DeckViewOpen.allowed(&deck_off, None));
         assert!(!DeckViewIntent.allowed(&deck_off, None));
-        assert!(Ping.allowed(&deck_off, None) && SetDeviceInfo.allowed(&deck_off, None) && ControlRecheck.allowed(&deck_off, None));
-        assert!(!RemoteOverlay.allowed(&Features::default(), None));
-        assert!(RemoteOverlay.allowed(&Features { mouse: true, ..Features::default() }, None));
-        // A client that declared only deck + theme never reaches control.
-        let l = [crate::Layer::Deck, crate::Layer::Theme];
-        assert!(!ControlRecheck.allowed(&Features::default(), Some(&l)));
-        assert!(DeckViewOpen.allowed(&Features::default(), Some(&l)));
+        assert!(Ping.allowed(&deck_off, None) && SetDeviceInfo.allowed(&deck_off, None));
+        // A client that declared only the theme layer never reaches the deck.
+        assert!(!DeckViewOpen.allowed(&Features::default(), Some(&[crate::Layer::Theme])));
+        assert!(DeckViewOpen.allowed(&Features::default(), Some(&[crate::Layer::Deck, crate::Layer::Theme])));
         assert!(Ping.allowed(&Features::default(), Some(&[])), "session is always open");
     }
 }

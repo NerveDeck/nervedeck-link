@@ -30,9 +30,6 @@
  * swaps addresses / device key without dropping a working socket.
  *   • command:   client → { id, cmd, params }   server → { id, ok, result|error }
  *   • event:     server → { event, payload }
- *   • input:     client → { input:"move"|"button"|"scroll"|"text"|"keys"|…, … }
- *                Control mode, fire-and-forget (no id, no reply); the PC answers
- *                failures with a `control-error` event.
  *
  * Lifecycle: `suspend()` closes the socket and stops retrying while the app is in the
  * background; `resume()` reconnects at once, reporting the `resuming` phase (not `connecting`)
@@ -94,7 +91,7 @@ export type LinkOptions = {
    * `binary`: run the link as binary frames when the host agrees (no base64; the host can send
    * raw-bytes assets). `iconAtlas` (needs `binary`): tiles carry icon descriptors, their images come
    * with the events that name them. `push` (needs `binary`): this client asks the host for nothing;
-   * the host pushes `theme`, `control-status`, `power-info` and a `heartbeat` (watched here in place
+   * the host pushes `theme`, `power-info` and a `heartbeat` (watched here in place
    * of a `ping`). `have()`: the ids of the images this client keeps, so the host sends only new ones. */
   announce?: { layers?: Layer[]; deckView?: boolean; binary?: boolean; iconAtlas?: boolean; push?: boolean; have?: () => string[] };
 };
@@ -554,12 +551,6 @@ export function createLink(wsUrls: string | string[], label = 'NerveDeck', { rep
     });
   }
 
-  /** Control mode: send one input frame, no reply. False when it couldn't go out. */
-  function sendInput(frame: Record<string, unknown>) {
-    if (!approved) return false;
-    return send(frame);
-  }
-
   /**
    * Every image the PC sends (binary mode), as it arrives: with the event that names it, or before
    * the answer that needs it. `bytes` is only valid during the call (copy it to keep it). Returns
@@ -613,7 +604,7 @@ export function createLink(wsUrls: string | string[], label = 'NerveDeck', { rep
   }
 
   return {
-    api, call: cmd, listen, isBinary, isPush, onAsset, onPhase, getPhase, retry, close, suspend, resume, reconnectNow, sendInput,
+    api, call: cmd, listen, isBinary, isPush, onAsset, onPhase, getPhase, retry, close, suspend, resume, reconnectNow,
     getUrl, setTarget, getFeatures, onFeatures, getSession,
   };
 }

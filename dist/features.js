@@ -1,6 +1,6 @@
-export const FEATURE_KEYS = ['deck', 'mouse', 'keyboard', 'gamepad', 'presenter'];
-/** A new phone on a PC: the deck only. */
-export const DECK_ONLY = Object.freeze({ deck: true, mouse: false, keyboard: false, gamepad: false, presenter: false });
+export const FEATURE_KEYS = ['deck'];
+/** A new phone on a PC: the deck (the only mode: the phone is a deck). */
+export const DECK_ONLY = Object.freeze({ deck: true });
 /** The PC's set; a missing key reads as a new phone's value. */
 export function normalizeFeatures(raw) {
     if (!raw || typeof raw !== 'object')

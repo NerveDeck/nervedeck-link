@@ -1,6 +1,6 @@
 //! A host with a fake app behind the real WebSocket transport, for cross-language end-to-end
 //! runs without the NerveDeck app (`scripts/e2e.sh`): pairing is approved at once, commands answer
-//! canned data, input frames are printed. Never run it on a LAN you do not trust.
+//! canned data. Never run it on a LAN you do not trust.
 //!
 //!   cargo run -p nervedeck-link-ws --example mock_host -- 127.0.0.1:7979
 
@@ -8,10 +8,10 @@ use std::sync::Arc;
 
 use async_trait::async_trait;
 use nervedeck_link_host::noise::StaticKey;
-use nervedeck_link_host::protocol::{Command, Features, InputFrame};
-use nervedeck_link_host::{Caller, Device, InputSink, LinkBackend, PairDecision, PairRequest, SessionHandle, SessionOpen};
+use nervedeck_link_host::protocol::{Command, Features};
+use nervedeck_link_host::{Caller, Device, LinkBackend, PairDecision, PairRequest, SessionHandle, SessionOpen};
 use serde_json::{json, Value};
-use tokio::sync::{broadcast, mpsc, oneshot, Notify};
+use tokio::sync::{broadcast, oneshot, Notify};
 
 struct Mock {
     key: StaticKey,
@@ -19,18 +19,6 @@ struct Mock {
     bus: broadcast::Sender<String>,
     // The session ends if its permissions sender is dropped: keep it, as the real app does.
     perms: std::sync::Mutex<Vec<tokio::sync::watch::Sender<Features>>>,
-}
-
-struct Print;
-impl InputSink for Print {
-    fn push(&self, frame: InputFrame) {
-        println!("INPUT {frame:?}");
-    }
-}
-impl Drop for Print {
-    fn drop(&mut self) {
-        println!("INPUT released");
-    }
 }
 
 #[async_trait]
@@ -56,9 +44,8 @@ impl LinkBackend for Mock {
     }
     fn cancel_pairing(&self, _: &str) {}
     fn complete_pairing(&self, id: &str, label: &str, _: Option<&str>, key_b64: &str) -> Features {
-        // Like a real host: a new device gets the deck only; the mouse is on so the example can show that
-        // a deck-only client never reaches it.
-        let f = Features { mouse: true, ..Features::default() };
+        // Like a real host: a new device gets the deck.
+        let f = Features::default();
         self.devices.lock().unwrap().push((key_b64.to_owned(), Device { id: id.into(), label: label.into(), features: f }));
         f
     }
@@ -76,9 +63,6 @@ impl LinkBackend for Mock {
             Command::DeckViewOpen => json!({ "rev": 1, "tiles": [{ "id": "a" }, { "id": "b" }] }),
             _ => Value::Null,
         })
-    }
-    fn open_input(&self, _: &Caller, _: mpsc::UnboundedSender<String>) -> Option<Box<dyn InputSink>> {
-        Some(Box::new(Print))
     }
 }
 

@@ -15,12 +15,10 @@ pub enum Layer {
     Deck,
     /// L3: theme, background, power info.
     Theme,
-    /// L4: control (input frames, overlay button, control status).
-    Control,
 }
 
 impl Layer {
-    pub const ALL: [Layer; 4] = [Layer::Session, Layer::Deck, Layer::Theme, Layer::Control];
+    pub const ALL: [Layer; 3] = [Layer::Session, Layer::Deck, Layer::Theme];
 }
 
 /// Is `layer` open to a client that declared `declared` (None = declared nothing = all)?

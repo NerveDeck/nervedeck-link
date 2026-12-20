@@ -17,7 +17,6 @@ const fill = (b) => new Uint8Array(32).fill(b);
 const ENDS = {
   'xx-pair-approve': { phase: 'approved' },
   'ik-known-device': { phase: 'approved' },
-  'input-released-on-disconnect': { phase: 'approved' },
   'versioned-deck-only': { phase: 'approved' },
   'denied-other-pc': { phase: 'closed', detail: 'other-pc' },
   'denied-pc-key-changed': { phase: 'denied', detail: 'pc-key-changed' },
@@ -94,11 +93,10 @@ for (const file of readdirSync(dir).filter((f) => f.endsWith('.jsonl')).sort()) 
         await new Promise((r) => setTimeout(r, 0));
         continue;
       }
-      // A phone frame. After the handshake it is an API call or an input frame the test makes.
+      // A phone frame. After the handshake it is an API call the test makes.
       if (line.kind === 'sealed' && sawHello) {
         const frame = JSON.parse(line.text);
         if (frame.cmd) link.call(frame.cmd, frame.params).catch(() => {});
-        else if (frame.input) link.sendInput(frame);
         else assert.fail(`cannot drive ${line.text}`);
       }
       if (line.kind === 'sealed' && JSON.parse(line.text).type === 'hello') sawHello = true;

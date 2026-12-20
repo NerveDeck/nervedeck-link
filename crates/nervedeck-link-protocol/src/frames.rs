@@ -68,7 +68,7 @@ pub struct Caps {
     pub icon_atlas: bool,
     /// **A client that only shows what the host sends:** it asks for nothing. After `approved` the
     /// host pushes the session's state as events (`theme` with its spec and images,
-    /// `control-status`, `power-info`) and again when it changes, and a `heartbeat` event every few
+    /// `power-info`) and again when it changes, and a `heartbeat` event every few
     /// seconds in place of the client's `ping`. Needs `binary`.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub push: bool,
@@ -193,7 +193,7 @@ mod tests {
         let out = HandshakeOut::Approved { features: Features::default(), protocol: None, layers: None, binary: None, push: None };
         assert_eq!(
             serde_json::to_string(&out).unwrap(),
-            r#"{"type":"approved","features":{"deck":true,"mouse":false,"keyboard":false,"gamepad":false,"presenter":false}}"#
+            r#"{"type":"approved","features":{"deck":true}}"#
         );
         assert_eq!(serde_json::to_string(&HandshakeOut::denied("not-approved")).unwrap(), r#"{"type":"denied","reason":"not-approved"}"#);
         assert_eq!(serde_json::to_string(&HandshakeOut::ApprovalPending { code: None }).unwrap(), r#"{"type":"approval_pending"}"#);

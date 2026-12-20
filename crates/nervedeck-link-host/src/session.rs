@@ -1,4 +1,4 @@
-//! One device connection, start to finish: handshake, pairing, then the command / event / input
+//! One device connection, start to finish: handshake, pairing, then the command / event
 //! loop. The behaviour is the phone link as shipped (protocol 1); see `plans/DEVICE_LINK_SPEC_V1.md`.
 
 use std::net::SocketAddr;
@@ -8,14 +8,14 @@ use std::time::Duration;
 use nervedeck_link_noise::{self as noise, Frame, Link, Pattern};
 use nervedeck_link_protocol::{
     events::{event_name, layer_of},
-    layers, reason, CommandFrame, Command, Features, HandshakeOut, Hello, InputFrame, Layer, NoiseInit, NoiseNext, NoiseOut,
+    layers, reason, CommandFrame, Command, Features, HandshakeOut, Hello, Layer, NoiseInit, NoiseNext, NoiseOut,
     ResponseFrame, NOISE_V, PROTOCOL, PROTOCOL_MIN,
 };
 use log::{info, warn};
 use serde::Serialize;
 use tokio::sync::{broadcast, mpsc, watch};
 
-use crate::backend::{Caller, InputSink, LinkBackend, PairDecision, PairRequest, SessionOpen};
+use crate::backend::{Caller, LinkBackend, PairDecision, PairRequest, SessionOpen};
 use crate::io::{Inbound, Io, Outbound};
 
 pub const APPROVAL_TIMEOUT: Duration = Duration::from_secs(120);
@@ -111,6 +111,11 @@ struct Admitted {
     have: Vec<String>,
 }
 
+/// An `{"input": …}` frame (no `id`, no reply) from a phone of the removed modes.
+fn is_input_frame(raw: &str) -> bool {
+    raw.contains("\"input\"") && serde_json::from_str::<serde_json::Value>(raw).is_ok_and(|v| v.get("input").is_some() && v.get("cmd").is_none())
+}
+
 fn valid_id(id: &str) -> bool {
     (8..=64).contains(&id.len()) && id.chars().all(|c| c.is_ascii_alphanumeric() || c == '-')
 }
@@ -128,7 +133,6 @@ fn granted_layers(declared: Option<&[Layer]>, f: &Features) -> Vec<Layer> {
         .filter(|l| layers::open(declared, *l))
         .filter(|l| match l {
             Layer::Deck => f.deck,
-            Layer::Control => f.any_control(),
             _ => true,
         })
         .collect()
@@ -394,8 +398,6 @@ async fn serve(mut conn: Conn, peer: SocketAddr, backend: Arc<dyn LinkBackend>, 
 
     let binary = conn.binary;
     let caller = |features: Features| Caller { device_id: device_id.clone(), peer, features, layers: layers.clone(), binary };
-    // Started by the first Control-mode frame; dropped (keys let go) with the loop or on a mode change.
-    let mut input: Option<Box<dyn InputSink>> = None;
 
     let mut ping = tokio::time::interval(PING_EVERY);
     ping.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
@@ -426,8 +428,6 @@ async fn serve(mut conn: Conn, peer: SocketAddr, backend: Arc<dyn LinkBackend>, 
                 }
                 let now = *perm_rx.borrow_and_update();
                 info!("Control gateway: permissions of {peer} changed");
-                // Let go of everything it held (keys, buttons, the virtual pad, the laser).
-                input = None;
                 // A struct, not `json!`: the key order must not depend on serde_json's `preserve_order`
                 // (another crate in the build may switch it on).
                 let frame = serde_json::to_string(&EventOut { event: "permissions", payload: now }).unwrap_or_default();
@@ -489,16 +489,9 @@ async fn serve(mut conn: Conn, peer: SocketAddr, backend: Arc<dyn LinkBackend>, 
                             None => continue,
                         };
                         let perms_now = *perm_rx.borrow();
-                        if let Ok(frame) = serde_json::from_str::<InputFrame>(&raw) {
-                            if !frame.allowed(&perms_now) || !layers::open(layers.as_deref(), Layer::Control) {
-                                continue;
-                            }
-                            if input.is_none() {
-                                input = backend.open_input(&caller(perms_now), out_tx.clone());
-                            }
-                            if let Some(sink) = &input {
-                                sink.push(frame);
-                            }
+                        // `{"input": …}` frames belonged to the removed phone modes (mouse, keyboard,
+                        // gamepad, presenter): an old phone that still sends one gets no reply, as before.
+                        if is_input_frame(&raw) {
                             continue;
                         }
                         let frame: CommandFrame = match serde_json::from_str(&raw) {
@@ -544,13 +537,20 @@ async fn serve(mut conn: Conn, peer: SocketAddr, backend: Arc<dyn LinkBackend>, 
         }
     }
 
-    drop(input);
     backend.session_closed(session_id);
     info!("Control gateway: client {peer} disconnected");
 }
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn old_input_frames_are_recognised_and_ignored() {
+        assert!(super::is_input_frame(r#"{"input":"move","dx":3,"dy":4}"#));
+        assert!(super::is_input_frame(r#"{"input":"padoff"}"#));
+        assert!(!super::is_input_frame(r#"{"id":"1","cmd":"ping","params":{"input":1}}"#), "a command keeps its path");
+        assert!(!super::is_input_frame(r#"{"input": broken"#));
+    }
+
     use super::*;
     use crate::backend::{Device, SessionHandle};
     use async_trait::async_trait;
@@ -591,9 +591,6 @@ mod tests {
         fn session_closed(&self, _: u64) {}
         async fn command(&self, _: &Caller, _: Command, _: Value) -> Result<Value, String> {
             Ok(Value::Null)
-        }
-        fn open_input(&self, _: &Caller, _: mpsc::UnboundedSender<String>) -> Option<Box<dyn InputSink>> {
-            None
         }
     }
 
