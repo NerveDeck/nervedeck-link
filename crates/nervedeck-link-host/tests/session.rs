@@ -293,7 +293,9 @@ fn record(name: &str, lines: &[String]) {
         std::fs::write(&path, &want).unwrap();
         return;
     }
-    let have = std::fs::read_to_string(&path).unwrap_or_default();
+    // A Windows checkout with core.autocrlf gives the fixture CRLF line ends (.gitattributes pins LF
+    // too); the recorded lines are LF on every OS.
+    let have = std::fs::read_to_string(&path).unwrap_or_default().replace("\r\n", "\n");
     assert_eq!(have, want, "fixture {name} changed: UPDATE_FIXTURES=1 cargo test -p nervedeck-link-host");
 }
 
