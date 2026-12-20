@@ -24,7 +24,7 @@
     "@noble/hashes": "2.5.0"
   },
   "devDependencies": {
-    "json-schema-to-typescript": "^15.0.4",
+    "json-schema-to-typescript": "^16.0.0",
     "typescript": "^5.9.0"
   },
   "exports": {
