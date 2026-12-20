@@ -19,9 +19,9 @@
     "build:check": "npm run --silent build && git diff --exit-code --quiet -- dist || (echo \"dist is out of date: npm run build\" && exit 1)"
   },
   "dependencies": {
-    "@noble/ciphers": "2.0.1",
-    "@noble/curves": "2.0.1",
-    "@noble/hashes": "2.0.1"
+    "@noble/ciphers": "2.5.0",
+    "@noble/curves": "2.5.0",
+    "@noble/hashes": "2.5.0"
   },
   "devDependencies": {
     "json-schema-to-typescript": "^15.0.4",
