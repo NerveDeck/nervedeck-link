@@ -20,8 +20,8 @@
   },
   "dependencies": {
     "@noble/ciphers": "2.5.0",
-    "@noble/curves": "2.5.0",
-    "@noble/hashes": "2.5.0"
+    "@noble/curves": "2.5.1",
+    "@noble/hashes": "2.5.1"
   },
   "devDependencies": {
     "json-schema-to-typescript": "^16.0.0",
