@@ -105,16 +105,16 @@ pub fn hex_decode(text: &str) -> Option<Vec<u8>> {
 /// A responder for the phone's first handshake message.
 pub fn responder(pattern: Pattern, key: &StaticKey) -> Result<HandshakeState, snow::Error> {
     Builder::new(pattern.params().parse()?)
-        .local_private_key(&key.private)
-        .prologue(PROLOGUE)
+        .local_private_key(&key.private)?
+        .prologue(PROLOGUE)?
         .build_responder()
 }
 
 /// Test and fixture use only: a responder with a fixed ephemeral key (deterministic bytes).
 pub fn responder_with_ephemeral(pattern: Pattern, key: &StaticKey, ephemeral: &[u8]) -> Result<HandshakeState, snow::Error> {
     Builder::new(pattern.params().parse()?)
-        .local_private_key(&key.private)
-        .prologue(PROLOGUE)
+        .local_private_key(&key.private)?
+        .prologue(PROLOGUE)?
         .fixed_ephemeral_key_for_testing_only(ephemeral)
         .build_responder()
 }
@@ -127,12 +127,12 @@ pub fn initiator(
     remote_public: Option<&[u8]>,
     ephemeral: Option<&[u8]>,
 ) -> Result<HandshakeState, snow::Error> {
-    let mut b = Builder::new(pattern.params().parse()?).local_private_key(&own.private).prologue(PROLOGUE);
+    let mut b = Builder::new(pattern.params().parse()?).local_private_key(&own.private)?.prologue(PROLOGUE)?;
     if let Some(e) = ephemeral {
         b = b.fixed_ephemeral_key_for_testing_only(e);
     }
     if let Some(r) = remote_public {
-        b = b.remote_public_key(r);
+        b = b.remote_public_key(r)?;
     }
     b.build_initiator()
 }
@@ -292,15 +292,19 @@ mod tests {
         let pc_public = public_of(&PC_S).unwrap();
         let mut phone = Builder::new(pattern.params().parse().unwrap())
             .local_private_key(&PHONE_S)
+            .unwrap()
             .prologue(PROLOGUE)
+            .unwrap()
             .fixed_ephemeral_key_for_testing_only(&PHONE_E);
         if pattern == Pattern::Ik {
-            phone = phone.remote_public_key(&pc_public);
+            phone = phone.remote_public_key(&pc_public).unwrap();
         }
         let mut phone = phone.build_initiator().unwrap();
         let mut pc = Builder::new(pattern.params().parse().unwrap())
             .local_private_key(&PC_S)
+            .unwrap()
             .prologue(PROLOGUE)
+            .unwrap()
             .fixed_ephemeral_key_for_testing_only(&PC_E)
             .build_responder()
             .unwrap();
@@ -392,7 +396,7 @@ mod tests {
     #[test]
     fn big_frames_are_chunked_and_reassembled() {
         let pc_key = StaticKey::from_private(PC_S.to_vec()).unwrap();
-        let mut phone = Builder::new(PARAMS_XX.parse().unwrap()).local_private_key(&PHONE_S).prologue(PROLOGUE).build_initiator().unwrap();
+        let mut phone = Builder::new(PARAMS_XX.parse().unwrap()).local_private_key(&PHONE_S).unwrap().prologue(PROLOGUE).unwrap().build_initiator().unwrap();
         let mut pc = responder(Pattern::Xx, &pc_key).unwrap();
         let (mut buf, mut scratch) = ([0u8; 1024], [0u8; 1024]);
         let n = phone.write_message(&[], &mut buf).unwrap();
@@ -417,7 +421,7 @@ mod tests {
 
     fn pair() -> (Link, Link) {
         let pc_key = StaticKey::from_private(PC_S.to_vec()).unwrap();
-        let mut phone = Builder::new(PARAMS_XX.parse().unwrap()).local_private_key(&PHONE_S).prologue(PROLOGUE).build_initiator().unwrap();
+        let mut phone = Builder::new(PARAMS_XX.parse().unwrap()).local_private_key(&PHONE_S).unwrap().prologue(PROLOGUE).unwrap().build_initiator().unwrap();
         let mut pc = responder(Pattern::Xx, &pc_key).unwrap();
         let (mut buf, mut scratch) = ([0u8; 1024], [0u8; 1024]);
         let n = phone.write_message(&[], &mut buf).unwrap();

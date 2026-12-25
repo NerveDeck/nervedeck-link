@@ -4,7 +4,7 @@
  * phone's value (the deck only).
  */
 import type { Features } from './generated/types.ts';
-export declare const FEATURE_KEYS: readonly ["deck"];
+export declare const FEATURE_KEYS: readonly ['deck'];
 /** A new phone on a PC: the deck (the only mode: the phone is a deck). */
 export declare const DECK_ONLY: Readonly<Features>;
 /** The PC's set; a missing key reads as a new phone's value. */
