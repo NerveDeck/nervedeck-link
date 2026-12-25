@@ -35,11 +35,11 @@
  * background; `resume()` reconnects at once, reporting the `resuming` phase (not `connecting`)
  * so the UI can keep the deck on screen. `reconnectNow()` skips the backoff wait (Wi-Fi back).
  */
-import { createApi } from "./api.js";
-import { parseAssetFrame } from "./assets.js";
-import { normalizeFeatures, sameFeatures } from "./features.js";
-import { PROTOCOL } from "./generated/tables.js";
-import { createInitiator, fromBase64, pairingCode, toBase64 } from "./noise.js";
+import { createApi } from './api.js';
+import { parseAssetFrame } from './assets.js';
+import { normalizeFeatures, sameFeatures } from './features.js';
+import { PROTOCOL } from './generated/tables.js';
+import { createInitiator, fromBase64, pairingCode, toBase64 } from './noise.js';
 // Refusal reasons from PCs that predate the encrypted link.
 const OLD_PC_REASONS = new Set(['expected hello frame', 'token not recognized']);
 const RECONNECT_DELAY_MS = 2000;

@@ -122,7 +122,7 @@ fn valid_id(id: &str) -> bool {
 
 fn client_id() -> String {
     let mut buf = [0u8; 8];
-    getrandom::getrandom(&mut buf).expect("getrandom failed");
+    getrandom::fill(&mut buf).expect("getrandom failed");
     noise::hex_encode(&buf)
 }
 
