@@ -825,7 +825,7 @@ name = "nervedeck-link-host"
 version = "0.1.0"
 dependencies = [
  "async-trait",
- "getrandom 0.2.17",
+ "getrandom 0.4.4",
  "log",
  "nervedeck-link-noise",
  "nervedeck-link-protocol",
